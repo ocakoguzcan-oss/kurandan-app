@@ -22,12 +22,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: npm install --no-audit --no-fund --legacy-peer-deps
       - name: APK adresini bul ve indir
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           if [ -n "${{ inputs.build_id }}" ]; then
-            npx --yes eas-cli@latest build:view "${{ inputs.build_id }}" --json > b.json
+            npx --yes eas-cli@latest build:view "${{ inputs.build_id }}" --json > b.json || { cat b.json; exit 1; }
           else
             npx --yes eas-cli@latest build:list --platform android --buildProfile preview --status finished --limit 1 --json --non-interactive > l.json
             python3 -c "import json;d=json.load(open('l.json'));json.dump(d[0],open('b.json','w'))"
