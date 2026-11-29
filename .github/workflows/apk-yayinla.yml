@@ -1,0 +1,47 @@
+# Son Android (preview) APK'sını GitHub Releases'e koyar: herkesin doğrudan indirebileceği sabit link.
+# https://github.com/ocakoguzcan-oss/kurandan-app/releases/latest/download/kurandan.apk
+name: APK yayınla
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: "EAS derleme kimliği (boşsa en son Android preview derlemesi)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: APK adresini bul ve indir
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -n "${{ inputs.build_id }}" ]; then
+            npx --yes eas-cli@latest build:view "${{ inputs.build_id }}" --json > b.json
+          else
+            npx --yes eas-cli@latest build:list --platform android --buildProfile preview --status finished --limit 1 --json --non-interactive > l.json
+            python3 -c "import json;d=json.load(open('l.json'));json.dump(d[0],open('b.json','w'))"
+          fi
+          URL=$(python3 -c "import json;print(json.load(open('b.json'))['artifacts']['buildUrl'])")
+          VER=$(python3 -c "import json;b=json.load(open('b.json'));print(b.get('appVersion','1.0.0'),b.get('appBuildVersion',''),b.get('createdAt','')[:10])")
+          echo "APK: $URL"; echo "SURUM: $VER"
+          curl -sSL -o kurandan.apk "$URL"
+          ls -la kurandan.apk
+          echo "VER=$VER" >> $GITHUB_ENV
+      - name: Sürüm sayfasına koy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android --yes --cleanup-tag 2>/dev/null || true
+          gh release create android kurandan.apk --title "Kurandan.ai Android" --notes "Android için doğrudan kurulum dosyası (APK). Sürüm: $VER" --latest
+          echo "LINK: https://github.com/${{ github.repository }}/releases/latest/download/kurandan.apk"
