@@ -1,0 +1,7 @@
+name: AAB boyut
+on: workflow_dispatch
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -sIL "https://expo.dev/artifacts/eas/g89SI3Cpwc1aQO6hcGQmns9igm_JU06FnYlIL46YaCg.aab" | grep -i -E "content-length|^HTTP"
