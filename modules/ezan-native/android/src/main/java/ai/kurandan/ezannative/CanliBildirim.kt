@@ -2,7 +2,10 @@
 // - Uygulama kapalıyken de kendi kendine sonraki vakte geçer (widget verisindeki 3 günlük vakitlerle).
 // - Kullanıcı kaydırıp silse bile ekran bir sonraki açılışında (kilit açılınca) geri gelir.
 // - Vakte 1 saatten az kalınca durum çubuğundaki simge kalan dakikayı gösterir (dakikada bir yenilenir).
-// Alarmlar uyandırmayan türdendir: ekran kapalıyken pil harcamaz, ekran açılınca hemen çalışır.
+// Dakika yenilemesi uyandırmayan alarmla yapılır (pil harcamaz). Vakit geçişi ise ayrı, uyku modunda da çalışan
+// bir alarmla yapılır; ayrıca bildirim vakit gelince kendiliğinden kalkar, yani hiçbir zaman geçmiş bir vakti göstermez.
+// Telefon "Alarmlar ve hatırlatıcılar" iznini vermemişse sistem dakikalık alarmları geciktirebilir; o zaman
+// "35 dk kaldı" gibi eskiyebilecek yazı yerine sistemin kendisinin saydığı geri sayım ve vakit saati gösterilir.
 package ai.kurandan.ezannative
 
 import android.app.AlarmManager
@@ -41,6 +44,7 @@ object CanliBildirim {
   private const val SON_SAAT = 60 * 60 * 1000L
   const val SILINDI = "ai.kurandan.canli.SILINDI"
   private const val YENILE = "ai.kurandan.canli.YENILE"
+  private const val GECIS = "ai.kurandan.canli.GECIS"
 
   private var ekranAlici: BroadcastReceiver? = null
 
@@ -89,6 +93,10 @@ object CanliBildirim {
       NotificationManagerCompat.from(ctx).cancel(NO)
       return false
     }
+    // Uygulama süreci yaşadığı sürece her kilit açılışında / ekran açılışında hemen tazele
+    ekranDinle(ctx)
+    val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    val dakikaGuncel = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
 
     kanal(ctx)
     val kalan = bitis - simdi
@@ -109,8 +117,12 @@ object CanliBildirim {
     }
     val b = NotificationCompat.Builder(ctx, KANAL)
       .setContentTitle(yer.ifEmpty { "$vakit $saat" })
-      .setContentText(kalanYazi)
-      .setSubText("$vakit: $saat")
+      // Dakikalık yenileme güvenilir değilse eskiyebilecek "X dk kaldı" yerine vakit saati yazılır;
+      // kalan süreyi üstteki geri sayım (sistem sayar, uygulama kapalı olsa da ilerler) gösterir.
+      .setContentText(if (dakikaGuncel) kalanYazi else "$vakit: $saat")
+      .also { if (dakikaGuncel) it.setSubText("$vakit: $saat") }
+      // Vakit girince bildirim kendiliğinden kalkar: alarm gecikse bile geçmiş bir vakit asla gösterilmez
+      .setTimeoutAfter(kalan + 1000)
       .setWhen(bitis)
       .setShowWhen(true)
       .setUsesChronometer(true)
@@ -125,7 +137,7 @@ object CanliBildirim {
       .setColor(0xFF18583C.toInt())
     // Son bir saatte durum çubuğunda kalan dakika
     val dk = ((kalan + 59_999) / 60_000).toInt()
-    if (kalan <= SON_SAAT && Build.VERSION.SDK_INT >= 23) {
+    if (dakikaGuncel && kalan <= SON_SAAT && Build.VERSION.SDK_INT >= 23) {
       b.setSmallIcon(IconCompat.createWithBitmap(sayiSimgesi(ctx, dk.coerceIn(1, 59))))
     } else {
       b.setSmallIcon(R.drawable.kw_bildirim)
@@ -143,6 +155,8 @@ object CanliBildirim {
     // Uyandırmayan alarm: ekran kapalıyken çalışmaz, pil harcamaz.
     val hedef = minOf(bitis + 1500, simdi + (kalan % 60_000).let { if (it < 1000) 60_000 else it } + 300)
     alarmKur(ctx, hedef)
+    // Vakit girişinde bir sonraki vakte geçiş: uyku modunda da çalışan ayrı alarm (günde ~6 kez, pil etkisi yok denecek kadar az)
+    gecisKur(ctx, bitis + 1500)
     return oldu
   }
 
@@ -158,7 +172,7 @@ object CanliBildirim {
     if (ekranAlici != null) return
     val r = object : BroadcastReceiver() {
       override fun onReceive(c: Context, i: Intent) {
-        ekranDinlemeBirak(c.applicationContext)
+        // Silinmiş bildirim geri gelir, duran yazı güncellenir. Bildirim kapatıldıysa yenile() bir şey yapmaz.
         yenile(c.applicationContext)
       }
     }
@@ -200,8 +214,26 @@ object CanliBildirim {
     }
   }
 
+  private fun gecisPi(ctx: Context) = PendingIntent.getBroadcast(
+    ctx, 7004, Intent(ctx, CanliAlici::class.java).setAction(GECIS),
+    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+  )
+
+  private fun gecisKur(ctx: Context, zaman: Long) {
+    val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    val pi = gecisPi(ctx)
+    try {
+      if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, zaman, pi)
+      else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, zaman, pi)
+    } catch (e: Exception) {
+      am.set(AlarmManager.RTC_WAKEUP, zaman, pi)
+    }
+  }
+
   private fun alarmIptal(ctx: Context) {
-    (ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(alarmPi(ctx))
+    val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    am.cancel(alarmPi(ctx))
+    am.cancel(gecisPi(ctx))
   }
 
   private fun kanal(ctx: Context) {
