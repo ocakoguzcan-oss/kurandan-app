@@ -1,0 +1,25 @@
+# Günlük sağlık kontrolü: uygulamanın dayandığı tüm dış servisleri dener (yalnızca okuma).
+# Bir kontrol bozuksa iş başarısız olur ve GitHub depo sahibine e-posta gönderir.
+name: saglik-kontrol
+on:
+  schedule:
+    - cron: '7 6 * * *'   # her gün 09:07 (İstanbul)
+  workflow_dispatch:
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Kontrol
+        run: |
+          set -o pipefail
+          node scripts/saglik.mjs | tee rapor.txt
+      - name: Rapor
+        if: always()
+        run: |
+          { echo '## Kurandan.ai sağlık raporu'; echo; grep -v OZET_JSON rapor.txt | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
