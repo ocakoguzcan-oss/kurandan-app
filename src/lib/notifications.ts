@@ -2,7 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { CalcOptions, getPrayerTimes, VAKIT_KEYS, VAKIT_NAMES, VakitKey, formatTime } from './prayerTimes';
 import { addDays, fromWall, ymdIn } from './tz';
-import { t } from '../i18n';
+import { t, tx } from '../i18n';
 import { upcomingDiniGunler } from '../data/diniGunler';
 import { EZANLAR, ezanById, ezanDosya, ezanFor, EzanId, EzanSeviye } from './ezanSesleri';
 import { bildirimDosyasi, gecerliSes, SESLER, sesById, SesId } from './bildirimSesleri';
@@ -10,6 +10,7 @@ import { vakitSozu } from './vakitSozleri';
 import { FarzKey, isaretliMi, kazayaEklendi, namazYukle, namazDurum, takipBaslat } from './namazTakip';
 import type { Ymd } from './tz';
 import { BILDIRIM_KATEGORI, ERTELE_ONEK } from './bildirimEylem';
+import { kartAcildiMi, kartAksamId } from './kartlar';
 
 export type ReminderSettings = {
   enabled: Record<VakitKey, boolean>;
@@ -47,7 +48,25 @@ export type ReminderSettings = {
   erteleDk?: number;
   /** Kilit ekranı ve Dinamik Ada'da sıradaki vakte geri sayım (Canlı Etkinlik) */
   canli?: boolean;
+  /** Günün Kartları: sabah yeni kartlar hazır olunca ve akşam açılmadıysa hatırlat (varsayılan açık) */
+  kartHatirlat?: boolean;
 };
+
+/** Günün Kartları bildirim metinleri: her gün sırayla biri (başlık, metin) */
+const KART_SABAH: [string, string][] = [
+  [tx('Günün kartları yenilendi 🌙'), tx('Bugün senin için hangi ayet, hangi dua var? Niyet et, kartını seç.')],
+  [tx('Yeni kartların hazır ✨'), tx('Bugünün kartı seni bekliyor. Belki tam ihtiyacın olan söz içinde.')],
+  [tx('Güne bir kartla başla 📖'), tx('Niyet et, kartını seç; günün sözü yanında olsun.')],
+  [tx('Kartların yenilendi 🌿'), tx('Bugün kalbine dokunacak bir söz olabilir. Kartını aç.')],
+  [tx('Günün kartı hazır 🌤️'), tx('Tek dokunuş yeter: bugünün ayeti ya da duası seni bekliyor.')],
+  [tx('Yeni gün, yeni kart ✨'), tx('İyi niyet et ve kartını seç. Belki bugün senin için güzel bir müjde vardır.')],
+  [tx('Bugünün kartını açtın mı? 🤲'), tx('Bir ayet, bir dua, güzel bir söz… Günün kartı seni bekliyor.')],
+];
+const KART_AKSAM: [string, string][] = [
+  [tx('Bugünün kartını açmayı unutma 🌙'), tx('Kartların imsakta yenilenecek; bugünkü sözü kaçırma.')],
+  [tx('Kartın hâlâ seni bekliyor ✨'), tx('Gün bitmeden niyet et ve kartını seç.')],
+  [tx('Bugün kartını açmadın 🤲'), tx('Belki bugün senin için güzel bir söz var. İmsaktan önce aç.')],
+];
 
 export type VakitAyar = { once?: number[]; gunler?: number[] };
 
@@ -392,6 +411,30 @@ export async function rescheduleAll(
         vakitMs
       );
       count++;
+    }
+  }
+
+  if (settings.kartHatirlat !== false) {
+    // Günün Kartları: kartlar imsakta yenilenir. Sabah 09:15'te (imsak daha geçse imsaktan 5 dk sonra) "yeni kartların hazır",
+    // akşam 20:30'da o günün kartı hâlâ açılmadıysa nazik bir hatırlatma. Kart açılınca akşamki iptal edilir (kartlar.ts).
+    for (let i = 0; i < gunSayisi; i++) {
+      const day = addDays(today, i);
+      const gun = ymdStr(day);
+      const imsak = getPrayerTimes(day, lat, lng, calc).imsak.getTime();
+      const sira = Math.floor(Date.UTC(day.y, day.m - 1, day.d) / 86400000);
+      const acildi = i === 0 && (await kartAcildiMi(gun));
+      const sabah = Math.max(fromWall(day, 9, 15, tz).getTime(), imsak + 5 * 60000);
+      if (!acildi && sabah > now + 30000) {
+        const m = KART_SABAH[sira % KART_SABAH.length];
+        await zamanla({ title: t(m[0]), body: t(m[1]), sound: 'default', data: { url: '/', kanal: CHANNEL } }, sabah, `kart-sabah:${gun}`);
+        count++;
+      }
+      const aksam = fromWall(day, 20, 30, tz).getTime();
+      if (!acildi && aksam > now + 30000) {
+        const m = KART_AKSAM[sira % KART_AKSAM.length];
+        await zamanla({ title: t(m[0]), body: t(m[1]), sound: 'default', data: { url: '/', kanal: CHANNEL } }, aksam, kartAksamId(gun));
+        count++;
+      }
     }
   }
 

@@ -105,6 +105,17 @@ export default function Hatirlaticilar() {
         />
       </Card>
 
+      <Eyebrow>{t('Günün Kartları')}</Eyebrow>
+      <Card style={st.card}>
+        <Satir
+          ad={t('Kart hatırlatması')}
+          alt={t('Sabah yeni kartlar hazır olunca, akşam da kartını açmadıysan hatırlat')}
+          deger={r.kartHatirlat !== false}
+          degistir={(v) => set({ kartHatirlat: v })}
+          son
+        />
+      </Card>
+
       <Eyebrow>{t('Bildirimi erteleme')}</Eyebrow>
       <Card style={[st.card, { paddingVertical: 14, gap: 10 }]}>
         <Text style={st.sub}>{t('Bildirimi basılı tutunca çıkan ‘sonra hatırlat’ düğmesinin süresi.')}</Text>

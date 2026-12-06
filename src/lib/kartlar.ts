@@ -8,6 +8,8 @@ import sozData from '../../content/vakit-sozleri.json';
 import { load, save } from './storage';
 import { getLang, Lang } from '../i18n';
 import { dayKey } from './namazTakip';
+import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
 
 export type KartTur = 'ayet' | 'hadis' | 'dua';
 export type Kart = {
@@ -134,6 +136,20 @@ export function kartAc(gun: Date, konum: number) {
   const acilan = state.gun === k ? state.acilan : [];
   if (acilan.includes(konum)) return;
   emit({ ...state, gun: k, acilan: [...acilan, konum] });
+  // Kart açıldı: o günün "kartını açmayı unutma" bildirimleri gereksiz
+  if (Platform.OS !== 'web') {
+    Notifications.cancelScheduledNotificationAsync(kartAksamId(k)).catch(() => {});
+    Notifications.cancelScheduledNotificationAsync(`kart-sabah:${k}`).catch(() => {});
+  }
+}
+
+/** Akşam "kartını açmayı unutma" bildiriminin kimliği (gün: YYYY-AA-GG) */
+export const kartAksamId = (gun: string) => `kart-aksam:${gun}`;
+
+/** Bu namaz gününde (YYYY-AA-GG) en az bir kart açıldı mı (kayıttan okur; ekran açılmamış olsa da çalışır) */
+export async function kartAcildiMi(gun: string): Promise<boolean> {
+  const s = loaded ? state : await load<State>(KEY, initial);
+  return s.gun === gun && (s.acilan?.length ?? 0) > 0;
 }
 
 export function sandiktaMi(id: string): boolean {
