@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Image, Linking, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../../src/components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,7 +17,8 @@ export default function ReelsScreen() {
   const [cat, setCat] = useState<ReelCategory>('tumu');
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
-  const [playing, setPlaying] = useState<Reel | null>(null);
+  // Açılan videonun listedeki sırası; null ise oynatıcı kapalı.
+  const [playing, setPlaying] = useState<number | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -81,8 +82,8 @@ export default function ReelsScreen() {
             </Card>
           )
         }
-        renderItem={({ item }) => (
-          <Pressable accessibilityRole="button" accessibilityLabel={reelTitle(item)} onPress={() => setPlaying(item)} style={st.item}>
+        renderItem={({ item, index }) => (
+          <Pressable accessibilityRole="button" accessibilityLabel={reelTitle(item)} onPress={() => setPlaying(index)} style={st.item}>
             <View style={st.thumbWrap}>
               <Image source={{ uri: item.thumbnailUrl }} style={st.thumb} />
               <View style={st.playDot}>
@@ -93,33 +94,104 @@ export default function ReelsScreen() {
           </Pressable>
         )}
       />
-      <Modal visible={!!playing} animationType="slide" onRequestClose={() => setPlaying(null)}>
-        {playing && <Player reel={playing} onClose={() => setPlaying(null)} />}
+      <Modal visible={playing !== null} animationType="slide" statusBarTranslucent onRequestClose={() => setPlaying(null)}>
+        {playing !== null && <Feed reels={list} start={playing} onClose={() => setPlaying(null)} />}
       </Modal>
     </View>
   );
 }
 
-function Player({ reel, onClose }: { reel: Reel; onClose: () => void }) {
+// Tam ekran, yukarı/aşağı kaydırmalı Reels akışı. Yalnız ekrandaki video oynar;
+// komşu videolar önceden hazırlanır, uzaktakiler yalnız kapak resmiyle tutulur (bellek için).
+function Feed({ reels, start, onClose }: { reels: Reel[]; start: number; onClose: () => void }) {
   const insets = useSafeAreaInsets();
-  const player = useVideoPlayer(reel.videoUrl, (p) => {
-    p.loop = true;
-    p.play();
-  });
+  const [h, setH] = useState(0);
+  const [active, setActive] = useState(start);
+  const onViewable = useRef(({ viewableItems }: { viewableItems: Array<{ index?: number | null }> }) => {
+    const v = viewableItems[0];
+    if (v?.index != null) setActive(v.index);
+  }).current;
+  const current = reels[active];
+
   return (
-    <View style={{ flex: 1, backgroundColor: '#000' }}>
-      <VideoView player={player} style={{ flex: 1 }} contentFit="contain" nativeControls />
+    <View style={{ flex: 1, backgroundColor: '#000' }} onLayout={(e) => setH(Math.round(e.nativeEvent.layout.height))}>
+      {h > 0 && (
+        <FlatList
+          data={reels}
+          keyExtractor={(r) => r.id}
+          pagingEnabled
+          showsVerticalScrollIndicator={false}
+          decelerationRate="fast"
+          initialScrollIndex={start}
+          getItemLayout={(_, i) => ({ length: h, offset: h * i, index: i })}
+          initialNumToRender={1}
+          maxToRenderPerBatch={2}
+          windowSize={3}
+          onViewableItemsChanged={onViewable}
+          viewabilityConfig={{ itemVisiblePercentThreshold: 80 }}
+          renderItem={({ item, index }) => (
+            <View style={{ height: h, backgroundColor: '#000' }}>
+              {Math.abs(index - active) <= 1 ? (
+                <Slide reel={item} active={index === active} />
+              ) : (
+                <Image source={{ uri: item.thumbnailUrl }} style={StyleSheet.absoluteFill} resizeMode="contain" />
+              )}
+              <View style={[st.caption, { paddingBottom: insets.bottom + 20 }]} pointerEvents="none">
+                <Text style={st.captionTitle} numberOfLines={2}>{reelTitle(item)}</Text>
+              </View>
+            </View>
+          )}
+        />
+      )}
       <View style={[st.playerBar, { paddingTop: insets.top + 8 }]}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('Kapat')} onPress={onClose} style={st.closeBtn}>
           <View style={isRTL() ? { transform: [{ scaleX: -1 }] } : undefined}>
             <IconBack color={colors.onGreen} />
           </View>
         </Pressable>
-        <Pressable accessibilityRole="link" onPress={() => Linking.openURL(reel.permalink)} style={st.follow}>
-          <Text style={st.followText}>{t('Instagram’da aç')}</Text>
-        </Pressable>
+        {current && (
+          <Pressable accessibilityRole="link" onPress={() => Linking.openURL(current.permalink)} style={st.follow}>
+            <Text style={st.followText}>{t('Instagram’da aç')}</Text>
+          </Pressable>
+        )}
       </View>
     </View>
+  );
+}
+
+function Slide({ reel, active }: { reel: Reel; active: boolean }) {
+  const [paused, setPaused] = useState(false);
+  const player = useVideoPlayer(reel.videoUrl, (p) => {
+    p.loop = true;
+  });
+
+  useEffect(() => {
+    if (active) {
+      setPaused(false);
+      player.play();
+    } else {
+      player.pause();
+      player.currentTime = 0;
+    }
+  }, [active, player]);
+
+  const toggle = () => {
+    if (paused) player.play();
+    else player.pause();
+    setPaused(!paused);
+  };
+
+  return (
+    <Pressable style={StyleSheet.absoluteFill} onPress={toggle} accessibilityRole="button" accessibilityLabel={reelTitle(reel)}>
+      <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="contain" nativeControls={false} />
+      {paused && (
+        <View style={st.pauseWrap} pointerEvents="none">
+          <View style={st.pauseDot}>
+            <Text style={{ color: '#fff', fontSize: 28, marginLeft: 4 }}>▶</Text>
+          </View>
+        </View>
+      )}
+    </Pressable>
   );
 }
 
@@ -143,5 +215,9 @@ const st = StyleSheet.create({
   },
   itemTitle: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 17, color: colors.ink },
   playerBar: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  caption: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 40, backgroundColor: 'rgba(0,0,0,0.35)' },
+  captionTitle: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 21, color: '#fff' },
+  pauseWrap: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  pauseDot: { width: 72, height: 72, borderRadius: 36, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
   closeBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
 });
