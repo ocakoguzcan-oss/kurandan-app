@@ -250,6 +250,25 @@ def cin_kapat():
     print("CIN bulunamadı")
 
 
+def bolge():
+    """Yalnızca okur: bazı ülkelerin (AB dahil) satış durumu ve App Store'un verdiği engel sebepleri."""
+    av = al(f"/v1/apps/{APP}/appAvailabilityV2")["data"]
+    print("YENI_BOLGELER", av["attributes"].get("availableInNewTerritories"))
+    url = f"/v2/appAvailabilities/{av['id']}/territoryAvailabilities"
+    j = al(url, limit=200, include="territory")
+    bak = {"DEU", "FRA", "NLD", "AUT", "ITA", "ESP", "BEL", "TUR", "GBR", "USA", "CHE"}
+    while True:
+        for t in j["data"]:
+            tid = t["relationships"]["territory"]["data"]["id"]
+            if tid in bak:
+                a = t["attributes"]
+                print(tid, "acik" if a.get("available") else "KAPALI", a.get("contentStatuses"))
+        nxt = j.get("links", {}).get("next")
+        if not nxt:
+            break
+        j = al(nxt.replace(API, ""))
+
+
 def gonder():
     v = surum()
     rs = istek("POST", "/v1/reviewSubmissions", json={"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
@@ -270,4 +289,4 @@ def gonder():
 
 
 if __name__ == "__main__":
-    {"cin": cin_kapat, "durum": durum, "metin": metin, "gorsel": gorsel, "ayar": ayar, "gonder": gonder}[sys.argv[1]]()
+    {"bolge": bolge, "cin": cin_kapat, "durum": durum, "metin": metin, "gorsel": gorsel, "ayar": ayar, "gonder": gonder}[sys.argv[1]]()
