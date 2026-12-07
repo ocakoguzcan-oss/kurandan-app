@@ -53,6 +53,9 @@ async function appleAra(lat: number, lng: number, yaricap: number): Promise<Cami
   }
 }
 
+/** Adından cami olduğu anlaşılan yerler (din etiketi eksik kayıtlar için) */
+const CAMI_ADI = /cami|mescid|mescit|moschee|mosque|mosqu[eé]e|masjid|musalla|мечеть|مسجد|جامع|islam|dit[iı]b|igmg|vikz|atib/i;
+
 /** Nominatim (OpenStreetMap arama): Overpass dolu olduğunda da hızlı yanıt verir. Bölge kutusu içinde arar. */
 async function nominatimAra(lat: number, lng: number, yaricap: number, lang: string): Promise<Cami[]> {
   const dLat = yaricap / 111000;
@@ -64,14 +67,19 @@ async function nominatimAra(lat: number, lng: number, yaricap: number, lang: str
     const zaman = setTimeout(() => iptal.abort(), 10000);
     try {
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=jsonv2&limit=50&bounded=1&viewbox=${kutu}&accept-language=${lang}`,
+        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=jsonv2&limit=50&bounded=1&extratags=1&viewbox=${kutu}&accept-language=${lang}`,
         { headers: { Accept: 'application/json', 'User-Agent': 'Kurandan.ai/1.0 (+https://kurandan.ai)', Referer: 'https://kurandan.ai' }, signal: iptal.signal }
       );
       clearTimeout(zaman);
       if (!res.ok) continue;
-      const l = (await res.json()) as { osm_type: string; osm_id: number; lat: string; lon: string; name?: string; category?: string; type?: string }[];
+      const l = (await res.json()) as { osm_type: string; osm_id: number; lat: string; lon: string; name?: string; category?: string; type?: string; extratags?: Record<string, string> | null }[];
       for (const x of l) {
         if (x.category && x.category !== 'amenity' && x.category !== 'building') continue;
+        // Nominatim "mosque" aramasını tüm ibadet yerleri olarak yorumlar (Almanya'da kiliseler geliyordu).
+        // Yalnız din etiketi "muslim" olanları ya da adı açıkça cami olanları al; başka din etiketi olanı at.
+        const din = x.extratags?.religion;
+        if (din && din !== 'muslim') continue;
+        if (din !== 'muslim' && !CAMI_ADI.test(x.name || '')) continue;
         const la = Number(x.lat);
         const lo = Number(x.lon);
         const id = `${x.osm_type}${x.osm_id}`;
