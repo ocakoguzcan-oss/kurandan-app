@@ -95,6 +95,21 @@ async function nominatimAra(lat: number, lng: number, yaricap: number, lang: str
   return [...sonuc.values()].filter((c) => c.m <= yaricap * 1.5).sort((a, b) => a.m - b.m);
 }
 
+/** Kendi sunucumuz: Overpass'ı sunucu tarafında birden çok kaynaktan sorar ve önbelleğe alır (en güvenilir yol) */
+const SUNUCU = ((Constants.expoConfig?.extra as { reelsApiUrl?: string } | undefined)?.reelsApiUrl || 'https://kurandan-app-server.vercel.app').replace(/\/+$/, '');
+async function sunucuAra(lat: number, lng: number, yaricap: number, lang: string): Promise<Cami[]> {
+  const iptal = new AbortController();
+  const zaman = setTimeout(() => iptal.abort(), 25000);
+  try {
+    const res = await fetch(`${SUNUCU}/api/camiler?lat=${lat.toFixed(4)}&lng=${lng.toFixed(4)}&r=${yaricap}&dil=${lang}`, { signal: iptal.signal });
+    if (!res.ok) throw new Error(String(res.status));
+    const j = (await res.json()) as { camiler: { id: string; ad: string; lat: number; lng: number }[] };
+    return j.camiler.map((c) => ({ ...c, m: mesafe(lat, lng, c.lat, c.lng) })).sort((a, b) => a.m - b.m);
+  } finally {
+    clearTimeout(zaman);
+  }
+}
+
 async function camileriGetir(lat: number, lng: number, yaricap: number, lang: string): Promise<Cami[]> {
   const q = `[out:json][timeout:20];(nwr["amenity"="place_of_worship"]["religion"="muslim"](around:${yaricap},${lat},${lng}););out center 80;`;
   let son: unknown;
@@ -163,25 +178,35 @@ export default function Camiler() {
       setListe(a.slice(0, 40));
       return;
     }
-    // OpenStreetMap: önce Nominatim (hızlı), az sonuç çıkarsa Overpass (daha eksiksiz ama sık sık dolu)
-    let n = await nominatimAra(k.lat, k.lng, 4000, lang);
-    if (n.length < 5) n = await nominatimAra(k.lat, k.lng, 10000, lang);
-    if (n.length >= 5) {
-      setKaynak('osm');
-      setListe(n.slice(0, 40));
-      return;
-    }
+    // OpenStreetMap: önce kendi sunucumuz (Overpass'ı birden çok kaynaktan sorar, önbellekli), sonra yedekler.
+    // Hepsi çalışıp hiç cami bulunamazsa bu bir hata değildir: "yakında cami bulunamadı" gösterilir.
+    let basarili = false;
+    let l: Cami[] = [];
     try {
-      let l = await camileriGetir(k.lat, k.lng, 2500, lang);
-      if (l.length < 5) l = await camileriGetir(k.lat, k.lng, 8000, lang);
-      setKaynak('osm');
-      setListe((l.length >= n.length ? l : n).slice(0, 40));
+      l = await sunucuAra(k.lat, k.lng, 5000, lang);
+      basarili = true;
+      if (l.length < 3) l = await sunucuAra(k.lat, k.lng, 20000, lang);
     } catch {
-      if (n.length) {
-        setKaynak('osm');
-        setListe(n);
-      } else setHata(true);
+      // sunucuya ulaşılamadı: telefondan doğrudan dene
     }
+    if (!l.length) {
+      const n = await nominatimAra(k.lat, k.lng, 10000, lang);
+      if (n.length) {
+        l = n;
+        basarili = true;
+      }
+    }
+    if (!l.length) {
+      try {
+        l = await camileriGetir(k.lat, k.lng, 15000, lang);
+        basarili = true;
+      } catch {
+        // hepsi başarısız
+      }
+    }
+    setKaynak('osm');
+    if (l.length || basarili) setListe(l.slice(0, 40));
+    else setHata(true);
   }, [place.lat, place.lng, lang]);
 
   useEffect(() => {
