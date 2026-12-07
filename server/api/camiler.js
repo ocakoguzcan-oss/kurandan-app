@@ -8,13 +8,17 @@
 
 const UCLAR = [
   'https://overpass-api.de/api/interpreter',
+  'https://lz4.overpass-api.de/api/interpreter',
+  'https://z.overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.osm.jp/api/interpreter',
 ];
 
 async function sor(url, q) {
   const iptal = new AbortController();
-  const zaman = setTimeout(() => iptal.abort(), 20000);
+  const zaman = setTimeout(() => iptal.abort(), 22000);
   try {
     const r = await fetch(url, {
       method: 'POST',
@@ -23,7 +27,13 @@ async function sor(url, q) {
       signal: iptal.signal,
     });
     if (!r.ok) throw new Error(`${new URL(url).host}: HTTP ${r.status}`);
-    const j = await r.json();
+    const metin = await r.text();
+    let j;
+    try {
+      j = JSON.parse(metin);
+    } catch {
+      throw new Error(`${new URL(url).host}: ${metin.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 120)}`);
+    }
     if (!Array.isArray(j.elements)) throw new Error(`${new URL(url).host}: geçersiz cevap`);
     return { j, kaynak: new URL(url).host };
   } finally {
