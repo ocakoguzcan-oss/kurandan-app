@@ -56,7 +56,15 @@ export default async function handler(req, res) {
   const q = `[out:json][timeout:25];nwr["amenity"="place_of_worship"]["religion"="muslim"](around:${r},${la},${lo});out center 80;`;
 
   try {
-    const { j, kaynak } = await Promise.any(UCLAR.map((u) => sor(u, q)));
+    // Overpass sunucuları anlık dolu olabiliyor: hepsi reddederse kısa bir beklemeyle bir tur daha dene
+    let sonuc;
+    try {
+      sonuc = await Promise.any(UCLAR.map((u) => sor(u, q)));
+    } catch {
+      await new Promise((ok) => setTimeout(ok, 2000));
+      sonuc = await Promise.any(UCLAR.map((u) => sor(u, q)));
+    }
+    const { j, kaynak } = sonuc;
     const camiler = j.elements
       .map((e) => {
         const y = e.lat ?? e.center?.lat;

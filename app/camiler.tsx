@@ -183,7 +183,7 @@ export default function Camiler() {
     let basarili = false;
     let l: Cami[] = [];
     try {
-      l = await sunucuAra(k.lat, k.lng, 5000, lang);
+      l = await sunucuAra(k.lat, k.lng, 5000, lang).catch(() => sunucuAra(k.lat, k.lng, 5000, lang));
       basarili = true;
       if (l.length < 3) l = await sunucuAra(k.lat, k.lng, 20000, lang);
     } catch {

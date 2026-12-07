@@ -107,6 +107,13 @@ await kontrol('Cami arama (Overpass)', async () => {
   }
   throw new Error('Hiçbir Overpass sunucusu cevap vermedi — ' + hatalar.join('; '));
 });
+await kontrol('Cami sunucusu (Yakın Camiler)', async () => {
+  const r = await get('https://kurandan-app-server.vercel.app/api/camiler?lat=41.0082&lng=28.9784&r=3000&dil=tr&saglik=' + Date.now(), { timeout: 60000 });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !Array.isArray(j.camiler)) throw new Error(`HTTP ${r.status}: ${j.error || ''} ${j.detay || ''}`.trim());
+  if (!j.camiler.length) throw new Error('İstanbul merkezde hiç cami dönmedi');
+  return `${j.camiler.length} cami (${j.kaynak})`;
+});
 await kontrol('Konum arama (Nominatim)', async () => {
   const r = await get('https://nominatim.openstreetmap.org/search?q=Tortum&format=jsonv2&limit=1');
   const j = await r.json();
