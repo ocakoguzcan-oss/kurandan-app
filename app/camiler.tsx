@@ -19,6 +19,8 @@ type Cami = { id: string; ad: string; lat: number; lng: number; m: number };
 
 const UCLAR = [
   'https://overpass-api.de/api/interpreter',
+  'https://z.overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
 ];

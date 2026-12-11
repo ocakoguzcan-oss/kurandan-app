@@ -10,7 +10,7 @@ async function get(url, opt = {}) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), opt.timeout ?? 25000);
   try {
-    return await fetch(url, { headers: { 'User-Agent': UA, Accept: '*/*', ...(opt.headers || {}) }, signal: ctrl.signal, method: opt.method || 'GET' });
+    return await fetch(url, { headers: { 'User-Agent': UA, Accept: '*/*', ...(opt.headers || {}) }, signal: ctrl.signal, method: opt.method || 'GET', body: opt.body });
   } finally {
     clearTimeout(t);
   }
@@ -95,9 +95,20 @@ for (const s of ['destek.html', 'gizlilik.html']) {
 await kontrol('Cami arama (Overpass)', async () => {
   const q = '[out:json][timeout:20];nwr["amenity"="place_of_worship"]["religion"="muslim"](around:1500,41.0082,28.9784);out center 5;';
   const hatalar = [];
-  for (const u of ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']) {
+  // Uygulamanın (app/camiler.tsx) ve sunucunun (server/api/camiler.js) kullandığı yansılarla aynı liste
+  for (const u of [
+    'https://overpass-api.de/api/interpreter',
+    'https://z.overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter',
+    'https://overpass.private.coffee/api/interpreter',
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  ]) {
     try {
-      const r = await get(`${u}?data=${encodeURIComponent(q)}`, { headers: { Accept: 'application/json' } });
+      const r = await get(u, {
+        method: 'POST',
+        body: 'data=' + encodeURIComponent(q),
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json', 'User-Agent': 'Kurandan.ai-saglik/1.0' },
+      });
       const j = await r.json();
       if (r.ok && Array.isArray(j.elements)) return `${new URL(u).host} çalışıyor (${j.elements.length} cami)`;
       hatalar.push(`${new URL(u).host}: HTTP ${r.status}`);
