@@ -132,6 +132,7 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="dua" />
+          <Stack.Screen name="hadis" />
           <Stack.Screen name="cuma" />
           <Stack.Screen name="imsakiye" />
           <Stack.Screen name="konum" options={{ presentation: 'modal' }} />

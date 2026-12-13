@@ -857,5 +857,13 @@
  "Kartın hâlâ seni bekliyor ✨": "Твоя карточка всё ещё ждёт тебя ✨",
  "Gün bitmeden niyet et ve kartını seç.": "Пока день не закончился, сделай намерение и выбери карточку.",
  "Bugün kartını açmadın 🤲": "Ты ещё не открыл сегодня свою карточку 🤲",
- "Belki bugün senin için güzel bir söz var. İmsaktan önce aç.": "Возможно, сегодня для тебя есть доброе слово. Открой до рассвета."
+ "Belki bugün senin için güzel bir söz var. İmsaktan önce aç.": "Возможно, сегодня для тебя есть доброе слово. Открой до рассвета.",
+ "Günün hadisi": "Хадис дня",
+ "Günün Hadisi": "Хадис дня",
+ "Kaynak": "Источник",
+ "Açıklaması": "Пояснение",
+ "Hadisten çıkan dersler": "Уроки из хадиса",
+ "Günün hadisine dön": "Вернуться к хадису дня",
+ "Önceki günler": "Предыдущие дни",
+ "Hadisler ve açıklamaları {kaynak} sitesinden, değiştirilmeden alınmıştır.": "Хадисы и пояснения взяты без изменений с сайта {kaynak}."
 }

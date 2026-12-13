@@ -15,6 +15,7 @@ import { getLang, LANGS, t, tx } from '../../src/i18n';
 import { formatDay, formatWeekday } from '../../src/i18n/format';
 import { ymdIn, ymdToLocalDate } from '../../src/lib/tz';
 import { duaForDate, duaText, useDualar } from '../../src/lib/dualar';
+import { HADIS_KAYNAK, hadisForDate, useHadisler } from '../../src/lib/hadisler';
 import { upcomingDiniGunler } from '../../src/data/diniGunler';
 import { useHatim } from '../../src/lib/hatim';
 import { countDay, dayKey as namazDayKey, FARZLAR, gunKontrolEdildi, isaretle, isaretsizler, kilmadim, namazGunu, useNamaz } from '../../src/lib/namazTakip';
@@ -49,6 +50,8 @@ export default function Home() {
   const duaLib = useDualar();
   const dua = useMemo(() => duaForDate(localDay, duaLib.dualar), [localDay, duaLib]);
   const duaTr = duaText(dua);
+  const hadisler = useHadisler();
+  const hadis = useMemo(() => hadisForDate(localDay, hadisler), [localDay, hadisler]);
   const prefs = usePrefs();
   const hijri = useMemo(() => formatHijriAr(toHijri(localDay)), [localDay, prefs.hicriDuzelt]); // eslint-disable-line react-hooks/exhaustive-deps
   // İftar sayacı (Kişisel ayarlar): gündüz akşama, akşamdan sonra imsaka kalan süre
@@ -200,6 +203,20 @@ export default function Home() {
         </Pressable>
       </Link>
       </View>
+
+      <Link href="/hadis" asChild>
+        <Pressable accessibilityRole="link">
+          <Card style={{ gap: 8 }}>
+            <View style={st.rowBetween}>
+              <Eyebrow>{t('Günün hadisi')}</Eyebrow>
+              <Text style={st.muted}>{HADIS_KAYNAK}</Text>
+            </View>
+            {!!hadis.baslik && <Text style={st.duaNe} numberOfLines={2}>{hadis.baslik}</Text>}
+            <Text style={st.duaTr} numberOfLines={3}>{hadis.metin}</Text>
+            <Text style={st.muted} numberOfLines={1}>{hadis.kaynak} · {hadis.derece}</Text>
+          </Card>
+        </Pressable>
+      </Link>
 
       <View ref={tTrackers} collapsable={false} style={{ flexDirection: 'row', gap: 10 }}>
         <Pressable

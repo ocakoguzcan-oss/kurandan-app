@@ -857,5 +857,13 @@
  "Kartın hâlâ seni bekliyor ✨": "Ta carte t'attend toujours ✨",
  "Gün bitmeden niyet et ve kartını seç.": "Avant la fin de la journée, formule ton intention et choisis ta carte.",
  "Bugün kartını açmadın 🤲": "Tu n'as pas encore ouvert ta carte aujourd'hui 🤲",
- "Belki bugün senin için güzel bir söz var. İmsaktan önce aç.": "Il y a peut-être une belle parole pour toi aujourd'hui. Ouvre-la avant le Fajr."
+ "Belki bugün senin için güzel bir söz var. İmsaktan önce aç.": "Il y a peut-être une belle parole pour toi aujourd'hui. Ouvre-la avant le Fajr.",
+ "Günün hadisi": "Hadith du jour",
+ "Günün Hadisi": "Hadith du jour",
+ "Kaynak": "Source",
+ "Açıklaması": "Explication",
+ "Hadisten çıkan dersler": "Enseignements du hadith",
+ "Günün hadisine dön": "Revenir au hadith du jour",
+ "Önceki günler": "Jours précédents",
+ "Hadisler ve açıklamaları {kaynak} sitesinden, değiştirilmeden alınmıştır.": "Les hadiths et leurs explications sont repris sans modification de {kaynak}."
 }
