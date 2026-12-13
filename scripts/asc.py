@@ -269,6 +269,54 @@ def bolge():
         j = al(nxt.replace(API, ""))
 
 
+def istatistik():
+    """Yalnızca okur: son 30 günün indirme sayıları (Satış ve Eğilimler raporları) + analitik rapor isteği."""
+    import csv, datetime, gzip, io
+    from collections import Counter
+
+    VENDOR = "95114502"
+    yeni, guncel, tekrar = Counter(), Counter(), Counter()
+    ulke = Counter()
+    bugun = datetime.date.today()
+    for g in range(1, 31):
+        gun = (bugun - datetime.timedelta(days=g)).isoformat()
+        r = istek("GET", "/v1/salesReports", params={
+            "filter[frequency]": "DAILY", "filter[reportType]": "SALES", "filter[reportSubType]": "SUMMARY",
+            "filter[vendorNumber]": VENDOR, "filter[reportDate]": gun, "filter[version]": "1_1"})
+        if r.status_code != 200:
+            continue
+        satirlar = csv.DictReader(io.StringIO(gzip.decompress(r.content).decode("utf-8")), delimiter="\t")
+        for x in satirlar:
+            if x.get("Apple Identifier") != APP:
+                continue
+            tur = x.get("Product Type Identifier", "")
+            n = int(float(x.get("Units", 0) or 0))
+            if tur.startswith("7") or tur == "F7":
+                guncel[gun] += n
+            elif tur.startswith("3") or tur == "F3":
+                tekrar[gun] += n
+            else:
+                yeni[gun] += n
+                ulke[x.get("Country Code", "?")] += n
+    print("GUN YENI_INDIRME YENIDEN_INDIRME GUNCELLEME")
+    for g in sorted(set(yeni) | set(guncel) | set(tekrar)):
+        print("GUN", g, yeni[g], tekrar[g], guncel[g])
+    print("TOPLAM yeni", sum(yeni.values()), "yeniden", sum(tekrar.values()), "guncelleme", sum(guncel.values()))
+    print("ULKE", dict(ulke.most_common(15)))
+
+    # Aktif cihaz/oturum gibi veriler Analitik raporlarından gelir; ilk istekten 1-2 gün sonra hazır olur.
+    mevcut = al(f"/v1/apps/{APP}/analyticsReportRequests")["data"]
+    if not any(m["attributes"].get("accessType") == "ONGOING" for m in mevcut):
+        r = istek("POST", "/v1/analyticsReportRequests", json={"data": {"type": "analyticsReportRequests",
+            "attributes": {"accessType": "ONGOING"},
+            "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})
+        print("ANALITIK_ISTEK", r.status_code)
+    else:
+        for m in mevcut:
+            rap = al(f"/v1/analyticsReportRequests/{m['id']}/reports", **{"filter[category]": "APP_USAGE", "limit": 50})["data"]
+            print("ANALITIK_RAPORLAR", m["attributes"].get("accessType"), [x["attributes"]["name"] for x in rap][:20])
+
+
 def gonder():
     v = surum()
     rs = istek("POST", "/v1/reviewSubmissions", json={"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
@@ -289,4 +337,4 @@ def gonder():
 
 
 if __name__ == "__main__":
-    {"bolge": bolge, "cin": cin_kapat, "durum": durum, "metin": metin, "gorsel": gorsel, "ayar": ayar, "gonder": gonder}[sys.argv[1]]()
+    {"bolge": bolge, "istatistik": istatistik, "cin": cin_kapat, "durum": durum, "metin": metin, "gorsel": gorsel, "ayar": ayar, "gonder": gonder}[sys.argv[1]]()
