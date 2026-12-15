@@ -109,7 +109,14 @@ await kontrol('Cami arama (Overpass)', async () => {
         body: 'data=' + encodeURIComponent(q),
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json', 'User-Agent': 'Kurandan.ai-saglik/1.0' },
       });
-      const j = await r.json();
+      const metin = await r.text();
+      let j = {};
+      try {
+        j = JSON.parse(metin);
+      } catch {
+        // Overpass hatayı HTML olarak yazar: asıl sebebi rapora koy
+        throw new Error(`HTTP ${r.status} ${(metin.match(/Error<\/strong>:([^<]+)/)?.[1] || '').trim().slice(0, 60)}`.trim());
+      }
       if (r.ok && Array.isArray(j.elements)) return `${new URL(u).host} çalışıyor (${j.elements.length} cami)`;
       hatalar.push(`${new URL(u).host}: HTTP ${r.status}`);
     } catch (e) {
@@ -119,7 +126,9 @@ await kontrol('Cami arama (Overpass)', async () => {
   throw new Error('Hiçbir Overpass sunucusu cevap vermedi — ' + hatalar.join('; '));
 });
 await kontrol('Cami sunucusu (Yakın Camiler)', async () => {
-  const r = await get('https://kurandan-app-server.vercel.app/api/camiler?lat=41.0082&lng=28.9784&r=3000&dil=tr&saglik=' + Date.now(), { timeout: 60000 });
+  // Uygulama 25 saniye bekler ve bir kez daha dener; daha yavaş cevap kullanıcı için bozuk demektir
+  const sor = () => get('https://kurandan-app-server.vercel.app/api/camiler?lat=41.0082&lng=28.9784&r=3000&dil=tr&saglik=' + Date.now(), { timeout: 25000 });
+  const r = await sor().then((x) => (x.ok ? x : sor()), sor);
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !Array.isArray(j.camiler)) throw new Error(`HTTP ${r.status}: ${j.error || ''} ${j.detay || ''}`.trim());
   if (!j.camiler.length) throw new Error('İstanbul merkezde hiç cami dönmedi');
