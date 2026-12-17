@@ -317,6 +317,54 @@ def istatistik():
             print("ANALITIK_RAPORLAR", m["attributes"].get("accessType"), [x["attributes"]["name"] for x in rap][:20])
 
 
+def analitik():
+    """Yalnızca okur: Apple analitik raporlarından günlük oturum ve tekil cihaz sayıları, silmeler."""
+    import csv, gzip, io
+    from collections import defaultdict
+    istekler = al(f"/v1/apps/{APP}/analyticsReportRequests")["data"]
+    ist = next((m for m in istekler if m["attributes"].get("accessType") == "ONGOING"), None)
+    if not ist:
+        print("ANALITIK yok"); return
+    raporlar = al(f"/v1/analyticsReportRequests/{ist['id']}/reports", limit=200)["data"]
+
+    def satirlar(ad):
+        r = next((x for x in raporlar if x["attributes"]["name"] == ad), None)
+        if not r:
+            return []
+        out = []
+        ornekler = al(f"/v1/analyticsReports/{r['id']}/instances", **{"filter[granularity]": "DAILY", "limit": 60})["data"]
+        for o in ornekler:
+            for seg in al(f"/v1/analyticsReportInstances/{o['id']}/segments", limit=50)["data"]:
+                url = seg["attributes"]["url"]
+                import requests
+                veri = requests.get(url, timeout=60).content
+                try:
+                    veri = gzip.decompress(veri)
+                except OSError:
+                    pass
+                out += list(csv.DictReader(io.StringIO(veri.decode("utf-8")), delimiter="\t"))
+        return out
+
+    ses = satirlar("App Sessions Standard")
+    if ses:
+        print("SUTUNLAR", list(ses[0].keys()))
+    gun_cihaz = defaultdict(int); gun_oturum = defaultdict(int)
+    for x in ses:
+        g = x.get("Date")
+        gun_cihaz[g] += int(float(x.get("Unique Devices") or 0))
+        gun_oturum[g] += int(float(x.get("Sessions") or 0))
+    for g in sorted(gun_cihaz):
+        print("AKTIF", g, gun_cihaz[g], gun_oturum[g])
+    kur = satirlar("App Store Installation and Deletion Standard")
+    if kur:
+        print("KUR_SUTUN", list(kur[0].keys()))
+    olay = defaultdict(int)
+    for x in kur:
+        olay[(x.get("Event"), x.get("Date"))] += int(float(x.get("Counts") or x.get("Unique Devices") or 0))
+    for k in sorted(olay, key=lambda k: (k[1] or "", k[0] or "")):
+        print("KURULUM", k[1], k[0], olay[k])
+
+
 def gonder():
     v = surum()
     rs = istek("POST", "/v1/reviewSubmissions", json={"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
@@ -337,4 +385,4 @@ def gonder():
 
 
 if __name__ == "__main__":
-    {"bolge": bolge, "istatistik": istatistik, "cin": cin_kapat, "durum": durum, "metin": metin, "gorsel": gorsel, "ayar": ayar, "gonder": gonder}[sys.argv[1]]()
+    {"bolge": bolge, "istatistik": istatistik, "analitik": analitik, "cin": cin_kapat, "durum": durum, "metin": metin, "gorsel": gorsel, "ayar": ayar, "gonder": gonder}[sys.argv[1]]()
