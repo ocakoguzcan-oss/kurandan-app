@@ -13,7 +13,7 @@ import jwt, requests
 
 APP = "6831235877"
 API = "https://api.appstoreconnect.apple.com"
-SURUM = "1.0.0"
+SURUM = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app.json")))["expo"]["version"]
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -53,11 +53,17 @@ def al(yol, **params):
 
 
 def surum():
+    """app.json'daki sürümün App Store kaydı; yoksa oluşturur (yayındaki eski sürüme asla dokunmaz)."""
     d = al(f"/v1/apps/{APP}/appStoreVersions", **{"filter[platform]": "IOS", "limit": 10})["data"]
     for v in d:
         if v["attributes"]["versionString"] == SURUM:
             return v
-    return d[0] if d else None
+    r = istek("POST", "/v1/appStoreVersions", json={"data": {"type": "appStoreVersions",
+              "attributes": {"platform": "IOS", "versionString": SURUM, "releaseType": "AFTER_APPROVAL"},
+              "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})
+    print("YENI SURUM", SURUM, r.status_code)
+    r.raise_for_status()
+    return r.json()["data"]
 
 
 def app_info():
@@ -115,6 +121,8 @@ def metin():
     bvar = {l["attributes"]["locale"]: l for l in al(f"/v1/appInfos/{info['id']}/appInfoLocalizations")["data"]}
     for dil, t in m["diller"].items():
         attrs = {k: t[k] for k in ("description", "keywords", "promotionalText", "supportUrl", "marketingUrl") if t.get(k)}
+        if SURUM != "1.0.0" and t.get("whatsNew"):
+            attrs["whatsNew"] = t["whatsNew"]
         if dil not in var:
             r = istek("POST", "/v1/appStoreVersionLocalizations", json={"data": {"type": "appStoreVersionLocalizations",
                       "attributes": {"locale": dil, **attrs}, "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
@@ -223,7 +231,10 @@ def ayar():
         r = istek("POST", "/v1/appStoreReviewDetails", json={"data": {"type": "appStoreReviewDetails", "attributes": attrs,
                   "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
     print("INCELEME BILGISI", r.status_code)
-    bl = al("/v1/builds", **{"filter[app]": APP, "filter[version]": m["derleme"], "limit": 1})["data"]
+    # Bu sürümün en son yüklenen derlemesi
+    bl = al("/v1/builds", **{"filter[app]": APP, "filter[preReleaseVersion.version]": SURUM, "sort": "-uploadedDate", "limit": 1})["data"]
+    if bl:
+        m["derleme"] = bl[0]["attributes"]["version"]
     if bl and bl[0]["attributes"].get("processingState") == "VALID":
         r = istek("PATCH", f"/v1/appStoreVersions/{vid}/relationships/build", json={"data": {"type": "builds", "id": bl[0]["id"]}})
         print("DERLEME", m["derleme"], r.status_code)
