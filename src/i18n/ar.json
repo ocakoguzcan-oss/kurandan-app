@@ -865,5 +865,12 @@
  "Hadisten çıkan dersler": "من فوائد الحديث",
  "Günün hadisine dön": "العودة إلى حديث اليوم",
  "Önceki günler": "الأيام السابقة",
- "Hadisler ve açıklamaları {kaynak} sitesinden, değiştirilmeden alınmıştır.": "الأحاديث وشروحها مأخوذة دون تغيير من موقع {kaynak}."
+ "Hadisler ve açıklamaları {kaynak} sitesinden, değiştirilmeden alınmıştır.": "الأحاديث وشروحها مأخوذة دون تغيير من موقع {kaynak}.",
+ "Pusula şu an yönü bulamıyor. Telefonu havada 8 çizer gibi birkaç kez hareket ettirin.": "لا تستطيع البوصلة تحديد الاتجاه الآن. حرّك الهاتف في الهواء على شكل الرقم 8 عدة مرات.",
+ "Kıble yaklaşık bu yönde. Kesinleşmesi için pusulayı ayarlayın.": "القبلة في هذا الاتجاه تقريبًا. اضبط البوصلة للتأكد.",
+ "Bulunduğunuz yere göre hesaplandı": "محسوبة حسب مكانك الحالي",
+ "{yer} için hesaplandı. Başka bir yerdeyseniz konum izni verin.": "محسوبة لـ {yer}. إذا كنت في مكان آخر فامنح إذن الموقع.",
+ "Yakında mıknatıs veya metal var. Mıknatıslı kılıfı çıkarın; araba, hoparlör ve metal eşyalardan uzaklaşın.": "يوجد مغناطيس أو معدن قريب. انزع الغطاء المغناطيسي وابتعد عن السيارات ومكبرات الصوت والأشياء المعدنية.",
+ "Düzelmezse mıknatıslı kılıfı çıkarın ve Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri → Sistem Servisleri içinde Pusula Kalibrasyonu’nu açın.": "إذا لم تتحسن، فانزع الغطاء المغناطيسي وفعّل معايرة البوصلة من الإعدادات ← الخصوصية والأمن ← خدمات الموقع ← خدمات النظام.",
+ "Pusulanın hata payı: ±{n}°": "هامش خطأ البوصلة: ±{n}°"
 }

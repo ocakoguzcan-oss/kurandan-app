@@ -865,5 +865,12 @@
  "Hadisten çıkan dersler": "Lehren aus dem Hadith",
  "Günün hadisine dön": "Zurück zum Hadith des Tages",
  "Önceki günler": "Vorherige Tage",
- "Hadisler ve açıklamaları {kaynak} sitesinden, değiştirilmeden alınmıştır.": "Die Hadithe und ihre Erläuterungen stammen unverändert von {kaynak}."
+ "Hadisler ve açıklamaları {kaynak} sitesinden, değiştirilmeden alınmıştır.": "Die Hadithe und ihre Erläuterungen stammen unverändert von {kaynak}.",
+ "Pusula şu an yönü bulamıyor. Telefonu havada 8 çizer gibi birkaç kez hareket ettirin.": "Der Kompass findet gerade keine Richtung. Bewegen Sie das Telefon einige Male in Form einer 8.",
+ "Kıble yaklaşık bu yönde. Kesinleşmesi için pusulayı ayarlayın.": "Die Qibla liegt ungefähr in dieser Richtung. Kalibrieren Sie den Kompass für Gewissheit.",
+ "Bulunduğunuz yere göre hesaplandı": "Für Ihren aktuellen Ort berechnet",
+ "{yer} için hesaplandı. Başka bir yerdeyseniz konum izni verin.": "Für {yer} berechnet. Wenn Sie woanders sind, erlauben Sie den Standortzugriff.",
+ "Yakında mıknatıs veya metal var. Mıknatıslı kılıfı çıkarın; araba, hoparlör ve metal eşyalardan uzaklaşın.": "Magnet oder Metall in der Nähe. Entfernen Sie eine Magnethülle und halten Sie Abstand zu Autos, Lautsprechern und Metall.",
+ "Düzelmezse mıknatıslı kılıfı çıkarın ve Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri → Sistem Servisleri içinde Pusula Kalibrasyonu’nu açın.": "Falls es nicht besser wird: Magnethülle entfernen und unter Einstellungen → Datenschutz & Sicherheit → Ortungsdienste → Systemdienste die Kompasskalibrierung einschalten.",
+ "Pusulanın hata payı: ±{n}°": "Fehlertoleranz des Kompasses: ±{n}°"
 }

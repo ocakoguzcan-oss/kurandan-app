@@ -865,5 +865,12 @@
  "Hadisten çıkan dersler": "Enseignements du hadith",
  "Günün hadisine dön": "Revenir au hadith du jour",
  "Önceki günler": "Jours précédents",
- "Hadisler ve açıklamaları {kaynak} sitesinden, değiştirilmeden alınmıştır.": "Les hadiths et leurs explications sont repris sans modification de {kaynak}."
+ "Hadisler ve açıklamaları {kaynak} sitesinden, değiştirilmeden alınmıştır.": "Les hadiths et leurs explications sont repris sans modification de {kaynak}.",
+ "Pusula şu an yönü bulamıyor. Telefonu havada 8 çizer gibi birkaç kez hareket ettirin.": "La boussole ne trouve pas la direction. Faites quelques 8 dans l’air avec le téléphone.",
+ "Kıble yaklaşık bu yönde. Kesinleşmesi için pusulayı ayarlayın.": "La qibla est à peu près dans cette direction. Calibrez la boussole pour en être sûr.",
+ "Bulunduğunuz yere göre hesaplandı": "Calculé pour votre position actuelle",
+ "{yer} için hesaplandı. Başka bir yerdeyseniz konum izni verin.": "Calculé pour {yer}. Si vous êtes ailleurs, autorisez la localisation.",
+ "Yakında mıknatıs veya metal var. Mıknatıslı kılıfı çıkarın; araba, hoparlör ve metal eşyalardan uzaklaşın.": "Un aimant ou du métal est proche. Retirez la coque magnétique et éloignez-vous des voitures, haut-parleurs et objets métalliques.",
+ "Düzelmezse mıknatıslı kılıfı çıkarın ve Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri → Sistem Servisleri içinde Pusula Kalibrasyonu’nu açın.": "Si cela persiste, retirez la coque magnétique et activez l’étalonnage de la boussole dans Réglages → Confidentialité et sécurité → Service de localisation → Services système.",
+ "Pusulanın hata payı: ±{n}°": "Marge d’erreur de la boussole : ±{n}°"
 }

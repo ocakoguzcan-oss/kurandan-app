@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
 import { Text } from '../../src/components/Text';
@@ -10,6 +10,7 @@ import { IconCheck } from '../../src/components/Icons';
 import { colors, fonts, radius } from '../../src/theme';
 import { useApp } from '../../src/context/AppContext';
 import { distanceToKaaba, qiblaDirection } from '../../src/lib/prayerTimes';
+import { gercekYon, HIZA_SINIRI, kibleFarki, manyetikSapma, pusulaDurumu, type PusulaOlcumu } from '../../src/lib/pusula';
 import { t, tx } from '../../src/i18n';
 import { formatNumber } from '../../src/i18n/format';
 import { EzanNative } from '../../modules/ezan-native';
@@ -19,27 +20,58 @@ const yon = (deg: number) => t(YONLER[Math.round(deg / 45) % 8]);
 
 export default function Kible() {
   const { place } = useApp();
-  const qibla = qiblaDirection(place.lat, place.lng);
-  const km = distanceToKaaba(place.lat, place.lng);
-  const [heading, setHeading] = useState<number | null>(null);
-  const [accuracy, setAccuracy] = useState<number>(3);
+  // Kıble, seçili şehre değil telefonun bulunduğu yere göre hesaplanır (kullanıcı başka şehirde olabilir)
+  const [konum, setKonum] = useState<{ lat: number; lng: number } | null>(null);
+  const { lat, lng } = konum ?? place;
+  const qibla = qiblaDirection(lat, lng);
+  const km = distanceToKaaba(lat, lng);
+  const [olcum, setOlcum] = useState<PusulaOlcumu | null>(null);
   const [denied, setDenied] = useState(false);
+  const [izinli, setIzinli] = useState(false);
   const wasAligned = useRef(false);
 
-  // Yalnız bu sekme açıkken çalışır (arka planda algılayıcı pil harcamasın)
+  // Sapma yüz kilometrede bile çok az değişir: küçük konum farkında pusulayı yeniden başlatma
+  const sLat = Math.round(lat * 2) / 2;
+  const sLng = Math.round(lng * 2) / 2;
+  const sapma = useMemo(() => manyetikSapma(sLat, sLng), [sLat, sLng]);
+
+  // İzin ve konum: iOS'ta pusula için izin istenir; Android'de yalnız izin zaten varsa konum okunur
   useFocusEffect(
     useCallback(() => {
       if (Platform.OS === 'web') return;
       let bitti = false;
+      (async () => {
+        const perm = Platform.OS === 'ios' ? await Location.requestForegroundPermissionsAsync() : await Location.getForegroundPermissionsAsync();
+        if (bitti) return;
+        setIzinli(perm.granted);
+        setDenied(Platform.OS === 'ios' && !perm.granted);
+        if (!perm.granted) {
+          setKonum(null);
+          return;
+        }
+        const yaz = (p: Location.LocationObject | null) => {
+          if (p && !bitti) setKonum({ lat: p.coords.latitude, lng: p.coords.longitude });
+        };
+        yaz(await Location.getLastKnownPositionAsync({ maxAge: 3600000, requiredAccuracy: 5000 }).catch(() => null));
+        yaz(await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }).catch(() => null));
+      })().catch(() => {});
+      return () => {
+        bitti = true;
+      };
+    }, [])
+  );
+
+  // Yalnız bu sekme açıkken çalışır (arka planda algılayıcı pil harcamasın)
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS === 'web' || (Platform.OS === 'ios' && !izinli)) return;
+      let bitti = false;
       let sub: { remove(): void } | null = null;
-      // Android: jiroskoplu yerel pusula (Expo'nunki yalnız manyetometreye bakar, titrek ve geç gelir)
-      if (Platform.OS === 'android' && EzanNative?.pusulaBasla && EzanNative.addListener) {
+      // Yerel pusula. Android: jiroskoplu birleşik algılayıcı. iOS: gerçek hata payı ve sistemin kalibrasyon ekranı.
+      if (EzanNative?.pusulaBasla && EzanNative.addListener) {
         try {
-          const dinle = EzanNative.addListener('pusula', (e) => {
-            setHeading(e.yon);
-            setAccuracy(e.hassas);
-          });
-          if (EzanNative.pusulaBasla(place.lat, place.lng)) {
+          const dinle = EzanNative.addListener('pusula', setOlcum);
+          if (EzanNative.pusulaBasla(sLat, sLng)) {
             return () => {
               dinle.remove();
               EzanNative?.pusulaDur?.();
@@ -47,31 +79,32 @@ export default function Kible() {
           }
           dinle.remove();
         } catch {
-          // eski derleme: Expo'nun pusulası
+          // Expo'nun pusulasına düş
         }
       }
+      // Eski derleme: Expo'nun pusulası
       (async () => {
-        const perm = await Location.requestForegroundPermissionsAsync();
-        if (!perm.granted) {
-          setDenied(true);
+        if (!(await Location.requestForegroundPermissionsAsync()).granted) {
+          if (!bitti) setDenied(true);
           return;
         }
-        const s = await Location.watchHeadingAsync((h) => {
-          setHeading(h.trueHeading >= 0 ? h.trueHeading : h.magHeading);
-          setAccuracy(h.accuracy);
-        });
+        const s = await Location.watchHeadingAsync((h) => setOlcum({ yon: h.trueHeading, manyetik: h.magHeading, hassas: h.accuracy }));
         if (bitti) s.remove();
         else sub = s;
-      })();
+      })().catch(() => {});
       return () => {
         bitti = true;
         sub?.remove();
       };
-    }, [place.lat, place.lng])
+    }, [izinli, sLat, sLng])
   );
 
-  const diff = heading == null ? null : ((qibla - heading + 540) % 360) - 180;
-  const aligned = diff != null && Math.abs(diff) <= 4;
+  const heading = olcum ? gercekYon(olcum, sapma) : null;
+  const durum = olcum ? pusulaDurumu(olcum, Platform.OS) : 'iyi';
+  const diff = heading == null ? null : kibleFarki(qibla, heading);
+  const yakin = diff != null && Math.abs(diff) <= HIZA_SINIRI;
+  // Pusula güvenilir değilken "yöneldiniz" deme
+  const aligned = yakin && durum === 'iyi';
 
   useEffect(() => {
     if (aligned && !wasAligned.current) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
@@ -85,7 +118,9 @@ export default function Kible() {
   if (Platform.OS === 'web') status = t('Pusula yalnızca telefonda çalışır. Ok, kuzeye göre Kâbe yönünü gösterir.');
   else if (denied) status = t('Pusula için konum izni gerekli. Ayarlardan izin verebilirsiniz.');
   else if (heading == null) status = t('Pusula hazırlanıyor…');
+  else if (durum === 'gecersiz') status = t('Pusula şu an yönü bulamıyor. Telefonu havada 8 çizer gibi birkaç kez hareket ettirin.');
   else if (aligned) status = t('Kıbleye yöneldiniz. Telefonu düz tutun, mıknatıslardan uzak durun.');
+  else if (yakin) status = t('Kıble yaklaşık bu yönde. Kesinleşmesi için pusulayı ayarlayın.');
   else status = diff! > 0 ? t('{n}° sağa dönün.', { n: Math.abs(Math.round(diff!)) }) : t('{n}° sola dönün.', { n: Math.abs(Math.round(diff!)) });
 
   return (
@@ -94,6 +129,9 @@ export default function Kible() {
         <Text style={st.muted}>{t('Kâbe yönü')}</Text>
         <Text style={st.deg}>{Math.round(qibla)}°</Text>
         <Text style={st.muted}>{t("{yon} · Kâbe'ye {km} km", { yon: yon(qibla), km: formatNumber(Math.round(km)) })}</Text>
+        {Platform.OS !== 'web' && (
+          <Text style={st.yer}>{konum ? t('Bulunduğunuz yere göre hesaplandı') : t('{yer} için hesaplandı. Başka bir yerdeyseniz konum izni verin.', { yer: place.label })}</Text>
+        )}
       </View>
 
       <View style={st.center}>
@@ -140,9 +178,21 @@ export default function Kible() {
         <Text style={[st.statusText, { color: aligned ? colors.onGreen : colors.ink }]}>{status}</Text>
       </View>
 
-      {Platform.OS !== 'web' && heading != null && accuracy < 2 && (
-        <Text style={st.warn}>{t('Pusula hassasiyeti düşük. Telefonu havada 8 çizer gibi birkaç kez hareket ettirin.')}</Text>
+      {Platform.OS !== 'web' && heading != null && durum !== 'iyi' && (
+        <View style={st.uyari}>
+          {olcum?.parazit ? (
+            <Text style={st.warn}>{t('Yakında mıknatıs veya metal var. Mıknatıslı kılıfı çıkarın; araba, hoparlör ve metal eşyalardan uzaklaşın.')}</Text>
+          ) : (
+            durum === 'zayif' && <Text style={st.warn}>{t('Pusula hassasiyeti düşük. Telefonu havada 8 çizer gibi birkaç kez hareket ettirin.')}</Text>
+          )}
+          {Platform.OS === 'ios' && (
+            <Text style={st.warn}>
+              {t('Düzelmezse mıknatıslı kılıfı çıkarın ve Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri → Sistem Servisleri içinde Pusula Kalibrasyonu’nu açın.')}
+            </Text>
+          )}
+        </View>
       )}
+      {olcum?.hata != null && olcum.hata >= 0 && <Text style={st.yer}>{t('Pusulanın hata payı: ±{n}°', { n: Math.round(olcum.hata) })}</Text>}
 
       <Button
         variant="secondary"
@@ -159,5 +209,7 @@ const st = StyleSheet.create({
   deg: { fontFamily: fonts.bodyBold, fontSize: 48, color: colors.greenText, letterSpacing: -1 },
   status: { borderRadius: radius.md + 2, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12, borderColor: colors.cardBorder },
   statusText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, flexShrink: 1 },
+  yer: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, textAlign: 'center' },
+  uyari: { gap: 6 },
   warn: { fontFamily: fonts.body, fontSize: 13, color: colors.goldText, textAlign: 'center' },
 });

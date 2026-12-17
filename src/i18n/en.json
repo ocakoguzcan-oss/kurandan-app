@@ -865,5 +865,12 @@
  "Hadisten çıkan dersler": "Lessons from the hadith",
  "Günün hadisine dön": "Back to today's hadith",
  "Önceki günler": "Previous days",
- "Hadisler ve açıklamaları {kaynak} sitesinden, değiştirilmeden alınmıştır.": "Hadiths and their explanations are taken unchanged from {kaynak}."
+ "Hadisler ve açıklamaları {kaynak} sitesinden, değiştirilmeden alınmıştır.": "Hadiths and their explanations are taken unchanged from {kaynak}.",
+ "Pusula şu an yönü bulamıyor. Telefonu havada 8 çizer gibi birkaç kez hareket ettirin.": "The compass cannot find the direction right now. Move the phone in a figure 8 in the air a few times.",
+ "Kıble yaklaşık bu yönde. Kesinleşmesi için pusulayı ayarlayın.": "The Qibla is roughly this way. Calibrate the compass to be sure.",
+ "Bulunduğunuz yere göre hesaplandı": "Calculated for where you are",
+ "{yer} için hesaplandı. Başka bir yerdeyseniz konum izni verin.": "Calculated for {yer}. If you are elsewhere, allow location access.",
+ "Yakında mıknatıs veya metal var. Mıknatıslı kılıfı çıkarın; araba, hoparlör ve metal eşyalardan uzaklaşın.": "There is a magnet or metal nearby. Remove a magnetic case and move away from cars, speakers and metal objects.",
+ "Düzelmezse mıknatıslı kılıfı çıkarın ve Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri → Sistem Servisleri içinde Pusula Kalibrasyonu’nu açın.": "If it does not improve, remove any magnetic case and turn on Compass Calibration in Settings → Privacy & Security → Location Services → System Services.",
+ "Pusulanın hata payı: ±{n}°": "Compass margin of error: ±{n}°"
 }

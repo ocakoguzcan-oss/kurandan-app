@@ -10,6 +10,7 @@ import WidgetKit
 import ActivityKit
 import AlarmKit
 import MapKit
+import CoreLocation
 
 struct EzanAlarmItem: Record {
   /// Alarm zamanı (Unix ms)
@@ -18,8 +19,37 @@ struct EzanAlarmItem: Record {
 }
 
 public class EzanNativeModule: Module {
+  private var pusula: Pusula?
+
   public func definition() -> ModuleDefinition {
     Name("EzanNative")
+
+    // Kıble pusulası: { yon: gerçek kuzeye göre (yoksa -1), manyetik, hata: derece (negatif = geçersiz), hassas: 0–3 }
+    Events("pusula")
+
+    Function("pusulaBasla") { (_: Double, _: Double) -> Bool in
+      guard CLLocationManager.headingAvailable() else { return false }
+      DispatchQueue.main.async { [weak self] in
+        guard let self else { return }
+        self.pusula?.dur()
+        let p = Pusula { [weak self] olcum in self?.sendEvent("pusula", olcum) }
+        self.pusula = p
+        p.basla()
+      }
+      return true
+    }
+
+    Function("pusulaDur") { () -> Void in
+      DispatchQueue.main.async { [weak self] in
+        self?.pusula?.dur()
+        self?.pusula = nil
+      }
+    }
+
+    OnDestroy {
+      let p = self.pusula
+      DispatchQueue.main.async { p?.dur() }
+    }
 
     Function("setWidgetData") { (group: String, key: String, json: String) in
       UserDefaults(suiteName: group)?.set(json, forKey: key)

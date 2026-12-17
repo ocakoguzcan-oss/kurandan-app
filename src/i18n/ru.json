@@ -865,5 +865,12 @@
  "Hadisten çıkan dersler": "Уроки из хадиса",
  "Günün hadisine dön": "Вернуться к хадису дня",
  "Önceki günler": "Предыдущие дни",
- "Hadisler ve açıklamaları {kaynak} sitesinden, değiştirilmeden alınmıştır.": "Хадисы и пояснения взяты без изменений с сайта {kaynak}."
+ "Hadisler ve açıklamaları {kaynak} sitesinden, değiştirilmeden alınmıştır.": "Хадисы и пояснения взяты без изменений с сайта {kaynak}.",
+ "Pusula şu an yönü bulamıyor. Telefonu havada 8 çizer gibi birkaç kez hareket ettirin.": "Компас сейчас не может определить направление. Несколько раз проведите телефоном в воздухе «восьмёрку».",
+ "Kıble yaklaşık bu yönde. Kesinleşmesi için pusulayı ayarlayın.": "Кибла примерно в этом направлении. Откалибруйте компас, чтобы уточнить.",
+ "Bulunduğunuz yere göre hesaplandı": "Рассчитано для вашего местоположения",
+ "{yer} için hesaplandı. Başka bir yerdeyseniz konum izni verin.": "Рассчитано для: {yer}. Если вы в другом месте, разрешите доступ к геопозиции.",
+ "Yakında mıknatıs veya metal var. Mıknatıslı kılıfı çıkarın; araba, hoparlör ve metal eşyalardan uzaklaşın.": "Рядом магнит или металл. Снимите магнитный чехол и отойдите от машин, колонок и металлических предметов.",
+ "Düzelmezse mıknatıslı kılıfı çıkarın ve Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri → Sistem Servisleri içinde Pusula Kalibrasyonu’nu açın.": "Если не помогло, снимите магнитный чехол и включите калибровку компаса: Настройки → Конфиденциальность и безопасность → Службы геолокации → Системные службы.",
+ "Pusulanın hata payı: ±{n}°": "Погрешность компаса: ±{n}°"
 }

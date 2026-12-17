@@ -27,10 +27,10 @@ type EzanNativeModule = {
   pilIzniIste?(): boolean;
   pinSupported?(): boolean;
   altBosluk?(): number;
-  /** Android kıble pusulası: olaylar "pusula" adıyla gelir */
+  /** Kıble pusulası: olaylar "pusula" adıyla gelir (iOS'ta yeni derlemelerde; eskilerinde Expo'nun pusulası kullanılır) */
   pusulaBasla?(lat: number, lng: number): boolean;
   pusulaDur?(): void;
-  addListener?(ad: 'pusula', cb: (e: { yon: number; hassas: number }) => void): { remove(): void };
+  addListener?(ad: 'pusula', cb: (e: { yon: number; manyetik?: number; hassas: number; hata?: number; parazit?: boolean }) => void): { remove(): void };
   sistemCubugu?(koyu: boolean): void;
   sesDurumu?(): { alarm: number; bildirim: number };
   sesiYukselt?(akis: 'alarm' | 'bildirim'): boolean;
