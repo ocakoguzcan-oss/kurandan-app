@@ -99,7 +99,22 @@ export default function Kible() {
     }, [izinli, sLat, sLng])
   );
 
-  const heading = olcum ? gercekYon(olcum, sapma) : null;
+  const hamYon = olcum ? gercekYon(olcum, sapma) : null;
+  // iPhone ve eski derlemelerde yön ham gelir, ibre titrer: birim çember üzerinde yumuşat (359°→1° geçişinde zıplamaz).
+  // Android'in yerel pusulası zaten yumuşattığı için orada dokunulmaz.
+  const yumusak = useRef<{ x: number; y: number } | null>(null);
+  const heading = useMemo(() => {
+    if (hamYon == null) {
+      yumusak.current = null;
+      return null;
+    }
+    if (Platform.OS === 'android' && EzanNative?.pusulaBasla) return hamYon;
+    const r = (hamYon * Math.PI) / 180;
+    const k = 0.3;
+    const o = yumusak.current;
+    yumusak.current = o ? { x: o.x + k * (Math.cos(r) - o.x), y: o.y + k * (Math.sin(r) - o.y) } : { x: Math.cos(r), y: Math.sin(r) };
+    return ((Math.atan2(yumusak.current.y, yumusak.current.x) * 180) / Math.PI + 360) % 360;
+  }, [hamYon]);
   const durum = olcum ? pusulaDurumu(olcum, Platform.OS) : 'iyi';
   const diff = heading == null ? null : kibleFarki(qibla, heading);
   const yakin = diff != null && Math.abs(diff) <= HIZA_SINIRI;
