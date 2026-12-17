@@ -232,7 +232,12 @@ def ayar():
                   "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
     print("INCELEME BILGISI", r.status_code)
     # Bu sürümün en son yüklenen derlemesi
-    bl = al("/v1/builds", **{"filter[app]": APP, "filter[preReleaseVersion.version]": SURUM, "sort": "-uploadedDate", "limit": 1})["data"]
+    son = al("/v1/builds", **{"filter[app]": APP, "sort": "-uploadedDate", "limit": 3, "include": "preReleaseVersion"})
+    surumler = {x["id"]: x["attributes"].get("version") for x in son.get("included", []) if x["type"] == "preReleaseVersions"}
+    for b in son["data"]:
+        pr = (b.get("relationships", {}).get("preReleaseVersion", {}).get("data") or {}).get("id")
+        print("SON DERLEME", b["attributes"]["version"], surumler.get(pr), b["attributes"].get("processingState"), b["attributes"].get("uploadedDate"))
+    bl = [b for b in son["data"] if surumler.get((b.get("relationships", {}).get("preReleaseVersion", {}).get("data") or {}).get("id")) == SURUM][:1]
     if bl:
         m["derleme"] = bl[0]["attributes"]["version"]
     if bl and bl[0]["attributes"].get("processingState") == "VALID":
