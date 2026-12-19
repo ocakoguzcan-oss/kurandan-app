@@ -94,18 +94,23 @@ for (const s of ['destek.html', 'gizlilik.html']) {
 // 6) Cami arama ve harita (OpenStreetMap servisleri) — en az bir Overpass sunucusu çalışmalı
 await kontrol('Cami arama (Overpass)', async () => {
   const q = '[out:json][timeout:20];nwr["amenity"="place_of_worship"]["religion"="muslim"](around:1500,41.0082,28.9784);out center 5;';
-  const hatalar = [];
-  // Uygulamanın (app/camiler.tsx) ve sunucunun (server/api/camiler.js) kullandığı yansılarla aynı liste
-  for (const u of [
+  // Sunucunun (server/api/camiler.js) kullandığı yansılarla aynı liste; sunucu gibi hepsini aynı anda dener,
+  // ilk geçerli cevap yeterli (sırayla denemek, yavaş yansılar yüzünden çalışan birine sıra gelmeden süreyi bitiriyordu)
+  const uclar = [
     'https://overpass-api.de/api/interpreter',
+    'https://lz4.overpass-api.de/api/interpreter',
     'https://z.overpass-api.de/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter',
     'https://overpass.private.coffee/api/interpreter',
     'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
-  ]) {
+    'https://overpass.osm.jp/api/interpreter',
+  ];
+  const dene = async (u) => {
+    const host = new URL(u).host;
     try {
       const r = await get(u, {
         method: 'POST',
+        timeout: 30000,
         body: 'data=' + encodeURIComponent(q),
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json', 'User-Agent': 'Kurandan.ai-saglik/1.0' },
       });
@@ -115,15 +120,19 @@ await kontrol('Cami arama (Overpass)', async () => {
         j = JSON.parse(metin);
       } catch {
         // Overpass hatayı HTML olarak yazar: asıl sebebi rapora koy
-        throw new Error(`HTTP ${r.status} ${(metin.match(/Error<\/strong>:([^<]+)/)?.[1] || '').trim().slice(0, 60)}`.trim());
+        throw new Error(`HTTP ${r.status} ${(metin.match(/Error<\/strong>:([^<]+)/)?.[1] || '').trim().slice(0, 40)}`.trim());
       }
-      if (r.ok && Array.isArray(j.elements)) return `${new URL(u).host} çalışıyor (${j.elements.length} cami)`;
-      hatalar.push(`${new URL(u).host}: HTTP ${r.status}`);
+      if (r.ok && Array.isArray(j.elements)) return `${host} çalışıyor (${j.elements.length} cami)`;
+      throw new Error(`HTTP ${r.status}`);
     } catch (e) {
-      hatalar.push(`${new URL(u).host}: ${e.message}`);
+      throw new Error(`${host}: ${e.message}`);
     }
+  };
+  try {
+    return await Promise.any(uclar.map(dene));
+  } catch (e) {
+    throw new Error('Hiçbir Overpass sunucusu cevap vermedi — ' + e.errors.map((x) => x.message).join('; '));
   }
-  throw new Error('Hiçbir Overpass sunucusu cevap vermedi — ' + hatalar.join('; '));
 });
 await kontrol('Cami sunucusu (Yakın Camiler)', async () => {
   // Uygulama 25 saniye bekler ve bir kez daha dener; daha yavaş cevap kullanıcı için bozuk demektir
