@@ -14,6 +14,8 @@ import { gercekYon, HIZA_SINIRI, kibleFarki, manyetikSapma, pusulaDurumu, type P
 import { t, tx } from '../../src/i18n';
 import { formatNumber } from '../../src/i18n/format';
 import { EzanNative } from '../../modules/ezan-native';
+import { puanOlumlu, usePuanSor } from '../../src/lib/puan';
+import { PuanKarti } from '../../src/components/PuanKarti';
 
 const YONLER = [tx('Kuzey'), tx('Kuzeydoğu'), tx('Doğu'), tx('Güneydoğu'), tx('Güney'), tx('Güneybatı'), tx('Batı'), tx('Kuzeybatı')];
 const yon = (deg: number) => t(YONLER[Math.round(deg / 45) % 8]);
@@ -121,6 +123,17 @@ export default function Kible() {
   // Pusula güvenilir değilken "yöneldiniz" deme
   const aligned = yakin && durum === 'iyi';
 
+  // Kıbleyi bulduğu an "olumlu an" sayılır (her ziyarette bir kez); puan kartı ancak bundan sonra görünür
+  const [bulundu, setBulundu] = useState(false);
+  const puanSor = usePuanSor();
+  useFocusEffect(useCallback(() => () => setBulundu(false), []));
+  useEffect(() => {
+    if (aligned && !bulundu) {
+      setBulundu(true);
+      puanOlumlu();
+    }
+  }, [aligned, bulundu]);
+
   useEffect(() => {
     if (aligned && !wasAligned.current) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     wasAligned.current = aligned;
@@ -214,6 +227,7 @@ export default function Kible() {
         label={t('Haritada göster')}
         onPress={() => Linking.openURL(`https://www.google.com/maps/dir/?api=1&origin=${place.lat},${place.lng}&destination=21.4225,39.8262`)}
       />
+      {bulundu && puanSor && <PuanKarti />}
     </Screen>
   );
 }
