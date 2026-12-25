@@ -157,7 +157,7 @@ def gorsel():
         else:
             sid = istek("POST", "/v1/appScreenshotSets", json={"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": tur},
                         "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": lid}}}}}).json()["data"]["id"]
-        for ad in sorted(f for f in os.listdir(os.path.join(kok, dil)) if f.endswith(".png")):
+        for ad in sorted((f for f in os.listdir(os.path.join(kok, dil)) if f.endswith(".png")), key=lambda f: int(f.split(".")[0]) if f.split(".")[0].isdigit() else 999):
             yol = os.path.join(kok, dil, ad)
             veri = open(yol, "rb").read()
             r = istek("POST", "/v1/appScreenshots", json={"data": {"type": "appScreenshots", "attributes": {"fileName": ad, "fileSize": len(veri)},
