@@ -8,6 +8,7 @@ import sozData from '../../content/vakit-sozleri.json';
 import { load, save } from './storage';
 import { getLang, Lang } from '../i18n';
 import { dayKey } from './namazTakip';
+import { puanOlumlu } from './puan';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
@@ -136,6 +137,7 @@ export function kartAc(gun: Date, konum: number) {
   const acilan = state.gun === k ? state.acilan : [];
   if (acilan.includes(konum)) return;
   emit({ ...state, gun: k, acilan: [...acilan, konum] });
+  puanOlumlu();
   // Kart açıldı: o günün "kartını açmayı unutma" bildirimleri gereksiz
   if (Platform.OS !== 'web') {
     Notifications.cancelScheduledNotificationAsync(kartAksamId(k)).catch(() => {});

@@ -872,5 +872,9 @@
  "{yer} için hesaplandı. Başka bir yerdeyseniz konum izni verin.": "Für {yer} berechnet. Wenn Sie woanders sind, erlauben Sie den Standortzugriff.",
  "Yakında mıknatıs veya metal var. Mıknatıslı kılıfı çıkarın; araba, hoparlör ve metal eşyalardan uzaklaşın.": "Magnet oder Metall in der Nähe. Entfernen Sie eine Magnethülle und halten Sie Abstand zu Autos, Lautsprechern und Metall.",
  "Düzelmezse mıknatıslı kılıfı çıkarın ve Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri → Sistem Servisleri içinde Pusula Kalibrasyonu’nu açın.": "Falls es nicht besser wird: Magnethülle entfernen und unter Einstellungen → Datenschutz & Sicherheit → Ortungsdienste → Systemdienste die Kompasskalibrierung einschalten.",
- "Pusulanın hata payı: ±{n}°": "Fehlertoleranz des Kompasses: ±{n}°"
+ "Pusulanın hata payı: ±{n}°": "Fehlertoleranz des Kompasses: ±{n}°",
+ "Kurandan.ai işine yarıyor mu? 🤲": "Ist Kurandan.ai hilfreich für dich? 🤲",
+ "Birkaç saniyelik bir puan ve yorum, uygulamayı başkalarının da bulmasını sağlar.": "Eine Bewertung von wenigen Sekunden hilft auch anderen, die App zu finden.",
+ "Evet, beğendim": "Ja, gefällt mir",
+ "Pek değil": "Nicht wirklich"
 }

@@ -872,5 +872,9 @@
  "{yer} için hesaplandı. Başka bir yerdeyseniz konum izni verin.": "Рассчитано для: {yer}. Если вы в другом месте, разрешите доступ к геопозиции.",
  "Yakında mıknatıs veya metal var. Mıknatıslı kılıfı çıkarın; araba, hoparlör ve metal eşyalardan uzaklaşın.": "Рядом магнит или металл. Снимите магнитный чехол и отойдите от машин, колонок и металлических предметов.",
  "Düzelmezse mıknatıslı kılıfı çıkarın ve Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri → Sistem Servisleri içinde Pusula Kalibrasyonu’nu açın.": "Если не помогло, снимите магнитный чехол и включите калибровку компаса: Настройки → Конфиденциальность и безопасность → Службы геолокации → Системные службы.",
- "Pusulanın hata payı: ±{n}°": "Погрешность компаса: ±{n}°"
+ "Pusulanın hata payı: ±{n}°": "Погрешность компаса: ±{n}°",
+ "Kurandan.ai işine yarıyor mu? 🤲": "Kurandan.ai вам полезен? 🤲",
+ "Birkaç saniyelik bir puan ve yorum, uygulamayı başkalarının da bulmasını sağlar.": "Оценка и отзыв за пару секунд помогут и другим найти приложение.",
+ "Evet, beğendim": "Да, нравится",
+ "Pek değil": "Не очень"
 }

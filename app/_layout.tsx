@@ -1,3 +1,4 @@
+import { puanAcilis } from '../src/lib/puan';
 import { EzanNative } from '../modules/ezan-native';
 import React, { useEffect, useState } from 'react';
 import { Appearance, Platform, useColorScheme } from 'react-native';
@@ -116,6 +117,11 @@ export default function RootLayout() {
   useEffect(() => {
     if ((loaded || error) && langReady) SplashScreen.hideAsync().catch(() => {});
   }, [loaded, error, langReady]);
+
+  // Nazik puan isteği için açılış sayısı
+  useEffect(() => {
+    puanAcilis().catch(() => {});
+  }, []);
 
   if ((!loaded && !error) || !langReady) return null;
 

@@ -1,4 +1,5 @@
 // Namaz takip çizelgesi: günlük beş vakit işaretleme ve kaza namazı sayacı.
+import { puanOlumlu } from './puan';
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
@@ -112,7 +113,10 @@ export function isaretle(day: string, key: FarzKey, val: boolean) {
     };
   }
   emit(next);
-  if (val) soruIptal(day, key);
+  if (val) {
+    soruIptal(day, key);
+    puanOlumlu();
+  }
 }
 
 /** "Kılmadım": vakit kaza borcuna bir kez eklenir (aynı gün için ikinci kez eklenmez) */

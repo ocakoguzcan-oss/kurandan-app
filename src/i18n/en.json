@@ -872,5 +872,9 @@
  "{yer} için hesaplandı. Başka bir yerdeyseniz konum izni verin.": "Calculated for {yer}. If you are elsewhere, allow location access.",
  "Yakında mıknatıs veya metal var. Mıknatıslı kılıfı çıkarın; araba, hoparlör ve metal eşyalardan uzaklaşın.": "There is a magnet or metal nearby. Remove a magnetic case and move away from cars, speakers and metal objects.",
  "Düzelmezse mıknatıslı kılıfı çıkarın ve Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri → Sistem Servisleri içinde Pusula Kalibrasyonu’nu açın.": "If it does not improve, remove any magnetic case and turn on Compass Calibration in Settings → Privacy & Security → Location Services → System Services.",
- "Pusulanın hata payı: ±{n}°": "Compass margin of error: ±{n}°"
+ "Pusulanın hata payı: ±{n}°": "Compass margin of error: ±{n}°",
+ "Kurandan.ai işine yarıyor mu? 🤲": "Is Kurandan.ai helpful to you? 🤲",
+ "Birkaç saniyelik bir puan ve yorum, uygulamayı başkalarının da bulmasını sağlar.": "A few seconds' rating and review helps others find the app too.",
+ "Evet, beğendim": "Yes, I like it",
+ "Pek değil": "Not really"
 }

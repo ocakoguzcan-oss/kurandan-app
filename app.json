@@ -58,7 +58,8 @@
         "com.apple.security.application-groups": [
           "group.ai.kurandan.app"
         ]
-      }
+      },
+      "appStoreUrl": "https://apps.apple.com/app/id6831235877"
     },
     "android": {
       "package": "ai.kurandan.app",
@@ -83,7 +84,8 @@
         "android.permission.RECORD_AUDIO",
         "android.permission.CAMERA",
         "com.google.android.gms.permission.AD_ID"
-      ]
+      ],
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=ai.kurandan.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"

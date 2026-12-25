@@ -3,7 +3,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../src/components/Text';
 import { Link, router } from 'expo-router';
 import Svg, { Circle, G, Rect } from 'react-native-svg';
-import { Screen, Card, Eyebrow, RoundButton } from '../../src/components/ui';
+import { Screen, Card, Eyebrow, RoundButton, Button } from '../../src/components/ui';
 import { IconBell, IconGlobe, IconKaaba, IconBook, IconCalendar, IconCheck, IconCoins, IconCompass, IconHatim, IconHijri, IconMoon, IconMosque, IconPin, IconStory, IconTasbih } from '../../src/components/Icons';
 import { colors, fonts, lightColors, radius } from '../../src/theme';
 import { usePrefs } from '../../src/lib/prefs';
@@ -16,6 +16,7 @@ import { formatDay, formatWeekday } from '../../src/i18n/format';
 import { ymdIn, ymdToLocalDate } from '../../src/lib/tz';
 import { duaForDate, duaText, useDualar } from '../../src/lib/dualar';
 import { HADIS_KAYNAK, hadisForDate, useHadisler } from '../../src/lib/hadisler';
+import { puanEvet, puanHayir, puanSonra, usePuanSor } from '../../src/lib/puan';
 import { upcomingDiniGunler } from '../../src/data/diniGunler';
 import { useHatim } from '../../src/lib/hatim';
 import { countDay, dayKey as namazDayKey, FARZLAR, gunKontrolEdildi, isaretle, isaretsizler, kilmadim, namazGunu, useNamaz } from '../../src/lib/namazTakip';
@@ -51,6 +52,7 @@ export default function Home() {
   const dua = useMemo(() => duaForDate(localDay, duaLib.dualar), [localDay, duaLib]);
   const duaTr = duaText(dua);
   const hadisler = useHadisler();
+  const puanSor = usePuanSor();
   const hadis = useMemo(() => hadisForDate(localDay, hadisler), [localDay, hadisler]);
   const prefs = usePrefs();
   const hijri = useMemo(() => formatHijriAr(toHijri(localDay)), [localDay, prefs.hicriDuzelt]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -203,6 +205,22 @@ export default function Home() {
         </Pressable>
       </Link>
       </View>
+
+      {puanSor && (
+        <Card style={{ gap: 12 }}>
+          <View style={st.rowBetween}>
+            <Text style={st.duaNe}>{t('Kurandan.ai işine yarıyor mu? 🤲')}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('Kapat')} onPress={puanSonra} hitSlop={12}>
+              <Text style={st.muted}>✕</Text>
+            </Pressable>
+          </View>
+          <Text style={st.muted}>{t('Birkaç saniyelik bir puan ve yorum, uygulamayı başkalarının da bulmasını sağlar.')}</Text>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flex: 1 }}><Button label={t('Evet, beğendim')} onPress={puanEvet} /></View>
+            <View style={{ flex: 1 }}><Button variant="secondary" label={t('Pek değil')} onPress={puanHayir} /></View>
+          </View>
+        </Card>
+      )}
 
       <Link href="/hadis" asChild>
         <Pressable accessibilityRole="link">

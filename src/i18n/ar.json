@@ -872,5 +872,9 @@
  "{yer} için hesaplandı. Başka bir yerdeyseniz konum izni verin.": "محسوبة لـ {yer}. إذا كنت في مكان آخر فامنح إذن الموقع.",
  "Yakında mıknatıs veya metal var. Mıknatıslı kılıfı çıkarın; araba, hoparlör ve metal eşyalardan uzaklaşın.": "يوجد مغناطيس أو معدن قريب. انزع الغطاء المغناطيسي وابتعد عن السيارات ومكبرات الصوت والأشياء المعدنية.",
  "Düzelmezse mıknatıslı kılıfı çıkarın ve Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri → Sistem Servisleri içinde Pusula Kalibrasyonu’nu açın.": "إذا لم تتحسن، فانزع الغطاء المغناطيسي وفعّل معايرة البوصلة من الإعدادات ← الخصوصية والأمن ← خدمات الموقع ← خدمات النظام.",
- "Pusulanın hata payı: ±{n}°": "هامش خطأ البوصلة: ±{n}°"
+ "Pusulanın hata payı: ±{n}°": "هامش خطأ البوصلة: ±{n}°",
+ "Kurandan.ai işine yarıyor mu? 🤲": "هل يفيدك Kurandan.ai؟ 🤲",
+ "Birkaç saniyelik bir puan ve yorum, uygulamayı başkalarının da bulmasını sağlar.": "تقييم ومراجعة لثوانٍ قليلة يساعدان الآخرين على إيجاد التطبيق.",
+ "Evet, beğendim": "نعم، أعجبني",
+ "Pek değil": "ليس كثيرًا"
 }
