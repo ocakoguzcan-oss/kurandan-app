@@ -96,6 +96,7 @@ async function nominatimAra(la, lo, r, dil, bitis) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
   const lat = Number(req.query.lat);
   const lng = Number(req.query.lng);
   const r = Math.min(Math.max(Number(req.query.r) || 8000, 500), 25000);

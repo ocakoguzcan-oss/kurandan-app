@@ -4,7 +4,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 import * as Location from 'expo-location';
-import MapView, { Marker } from 'react-native-maps';
+import MapView, { Marker } from '../src/components/Harita';
 import { TileMap } from '../src/components/TileMap';
 import Constants from 'expo-constants';
 import { Text } from '../src/components/Text';
@@ -28,9 +28,10 @@ type Kaynak = 'apple' | 'osm';
 
 /** Android'de Google haritası için anahtar gerekir; yoksa kendi OpenStreetMap haritamız (TileMap) gösterilir. */
 const HARITA_VAR =
-  Platform.OS === 'ios' ||
+  Platform.OS !== 'web' &&
+  (Platform.OS === 'ios' ||
   Constants.executionEnvironment === 'storeClient' ||
-  !!(Constants.expoConfig?.android as { config?: { googleMaps?: { apiKey?: string } } } | undefined)?.config?.googleMaps?.apiKey;
+  !!(Constants.expoConfig?.android as { config?: { googleMaps?: { apiKey?: string } } } | undefined)?.config?.googleMaps?.apiKey);
 
 function mesafe(aLat: number, aLng: number, bLat: number, bLng: number) {
   const R = 6371000;
@@ -234,7 +235,7 @@ export default function Camiler() {
 
   return (
     <Screen title={t('Yakın Camiler')} scrollEnabled={!haritada}>
-      {konum && !HARITA_VAR && Platform.OS === 'android' && (
+      {konum && !HARITA_VAR && Platform.OS !== 'ios' && (
         <View style={st.mapWrap}>
           <TileMap
             merkez={{ lat: konum.lat, lng: konum.lng }}

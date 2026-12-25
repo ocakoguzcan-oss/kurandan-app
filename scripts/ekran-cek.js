@@ -12,7 +12,7 @@ const EKRANLAR = [
   ['7-dini-gunler', '/dini-gunler'],
   ['8-hatim', '/hatim'],
   ['9-hadis', '/hadis'],
-  ['10-kart', '/kart'],
+  ['10-kart', '/kart?id=s%3Ainsirah6'],
   ['11-camiler', '/camiler'],
   ['12-reels', '/reels'],
 ];
@@ -33,6 +33,17 @@ const EKRANLAR = [
         console.log('YAVAS', dil, ad);
       }
       await p.waitForTimeout(ad === '11-camiler' || ad === '12-reels' ? 9000 : 3500);
+      if (ad === '3-kible') {
+        // Web'e özel "pusula yalnızca telefonda çalışır" notu mağaza görselinde görünmesin
+        const anahtar = 'Pusula yalnızca telefonda çalışır. Ok, kuzeye göre Kâbe yönünü gösterir.';
+        const not = dil === 'tr' ? anahtar : require(`../src/i18n/${dil}.json`)[anahtar] || anahtar;
+        await p.evaluate((n) => {
+          for (const el of document.querySelectorAll('div')) {
+            if (el.textContent === n && el.children.length === 0) { (el.parentElement || el).style.display = 'none'; break; }
+          }
+        }, not);
+        await p.waitForTimeout(300);
+      }
       await p.screenshot({ path: `ekran/${dil}/${ad}.png` });
       console.log('CEKILDI', dil, ad);
     }
