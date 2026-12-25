@@ -31,6 +31,7 @@ jobs:
           sudo apt-get install -y -q fonts-noto-core > /dev/null
           node scripts/ekran-cerceve.js
           VH=880 OUTDIR=magaza-play node scripts/ekran-cerceve.js
+          OZEL=feature node scripts/ekran-cerceve.js
       - uses: actions/upload-artifact@v4
         with:
           name: ekran

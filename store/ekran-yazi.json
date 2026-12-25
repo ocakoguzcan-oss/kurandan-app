@@ -1,12 +1,15 @@
 {
  "sira": [
-  "1-vakitler",
+  "0-kapak",
+  "0-kilit",
   "2-kuran",
+  "3-kible",
+  "11-camiler",
+  "9-hadis",
+  "10-kart",
+  "12-reels",
   "6-namaz-takip",
-  "7-dini-gunler",
-  "5-imsakiye",
-  "8-hatim",
-  "4-zikir"
+  "5-imsakiye"
  ],
  "yazi": {
   "1-vakitler": {
@@ -190,6 +193,234 @@
     "Тасбих-счётчик",
     "Вибрирует при достижении цели"
    ]
+  },
+  "0-kapak": {
+   "tr": [
+    "Reklamsız ezan vakti",
+    "Hiç reklam yok: yalnızca ezan, Kur’an ve dua"
+   ],
+   "en": [
+    "Ad-free prayer times",
+    "No ads at all: just the adhan, the Quran and dua"
+   ],
+   "de": [
+    "Werbefreie Gebetszeiten",
+    "Keine Werbung: nur Adhan, Koran und Dua"
+   ],
+   "ar": [
+    "أوقات الصلاة بلا إعلانات",
+    "لا إعلانات إطلاقًا: الأذان والقرآن والدعاء فقط"
+   ],
+   "fr": [
+    "Horaires de prière sans pub",
+    "Aucune publicité : l’adhan, le Coran et les invocations"
+   ],
+   "ru": [
+    "Время намаза без рекламы",
+    "Никакой рекламы: только азан, Коран и дуа"
+   ]
+  },
+  "0-kilit": {
+   "tr": [
+    "Kilit ekranında geri sayım",
+    "Canlı bildirim ve widget ile vakit hep önünüzde"
+   ],
+   "en": [
+    "Countdown on your lock screen",
+    "Live activity and widgets keep the next prayer in view"
+   ],
+   "de": [
+    "Countdown auf dem Sperrbildschirm",
+    "Live-Aktivität und Widgets zeigen das nächste Gebet"
+   ],
+   "ar": [
+    "عدّ تنازلي على شاشة القفل",
+    "النشاط المباشر والأدوات تُبقي الصلاة التالية أمامك"
+   ],
+   "fr": [
+    "Compte à rebours sur l’écran verrouillé",
+    "Activité en direct et widgets pour la prochaine prière"
+   ],
+   "ru": [
+    "Отсчёт на экране блокировки",
+    "Живое уведомление и виджеты: следующий намаз всегда на виду"
+   ]
+  },
+  "3-kible": {
+   "tr": [
+    "Kıbleyi kolayca bulun",
+    "Yöne dönünce titreşimle haber verir"
+   ],
+   "en": [
+    "Find the Qibla easily",
+    "A gentle vibration when you face it"
+   ],
+   "de": [
+    "Die Qibla leicht finden",
+    "Eine sanfte Vibration, wenn du sie gefunden hast"
+   ],
+   "ar": [
+    "اعثر على القبلة بسهولة",
+    "اهتزاز خفيف عند الاتجاه الصحيح"
+   ],
+   "fr": [
+    "Trouvez la Qibla facilement",
+    "Une légère vibration quand vous êtes bien orienté"
+   ],
+   "ru": [
+    "Легко найдите киблу",
+    "Лёгкая вибрация, когда направление верное"
+   ]
+  },
+  "11-camiler": {
+   "tr": [
+    "Yakınınızdaki camiler",
+    "Mesafe ve yol tarifiyle"
+   ],
+   "en": [
+    "Mosques near you",
+    "With distance and directions"
+   ],
+   "de": [
+    "Moscheen in deiner Nähe",
+    "Mit Entfernung und Wegbeschreibung"
+   ],
+   "ar": [
+    "المساجد القريبة منك",
+    "مع المسافة والاتجاهات"
+   ],
+   "fr": [
+    "Mosquées près de vous",
+    "Avec distance et itinéraire"
+   ],
+   "ru": [
+    "Мечети рядом с вами",
+    "С расстоянием и маршрутом"
+   ]
+  },
+  "9-hadis": {
+   "tr": [
+    "Günün hadisi",
+    "Her gün kaynağıyla sahih bir hadis"
+   ],
+   "en": [
+    "Hadith of the day",
+    "An authentic hadith every day, with its source"
+   ],
+   "de": [
+    "Hadith des Tages",
+    "Jeden Tag ein authentischer Hadith mit Quelle"
+   ],
+   "ar": [
+    "حديث اليوم",
+    "حديث صحيح كل يوم مع مصدره"
+   ],
+   "fr": [
+    "Hadith du jour",
+    "Un hadith authentique chaque jour, avec sa source"
+   ],
+   "ru": [
+    "Хадис дня",
+    "Каждый день достоверный хадис с источником"
+   ]
+  },
+  "10-kart": {
+   "tr": [
+    "Günün kartları",
+    "Ayet, hadis ve dua: saklayın, paylaşın"
+   ],
+   "en": [
+    "Daily cards",
+    "Verses, hadith and duas to keep and share"
+   ],
+   "de": [
+    "Tageskarten",
+    "Verse, Hadithe und Duas zum Sammeln und Teilen"
+   ],
+   "ar": [
+    "بطاقات اليوم",
+    "آيات وأحاديث وأدعية تحفظها وتشاركها"
+   ],
+   "fr": [
+    "Cartes du jour",
+    "Versets, hadiths et invocations à garder et partager"
+   ],
+   "ru": [
+    "Карточки дня",
+    "Аяты, хадисы и дуа: сохраняйте и делитесь"
+   ]
+  },
+  "12-reels": {
+   "tr": [
+    "Kısa dini videolar",
+    "Kaydırarak izleyin"
+   ],
+   "en": [
+    "Short Islamic videos",
+    "Swipe to watch"
+   ],
+   "de": [
+    "Kurze islamische Videos",
+    "Zum Ansehen einfach wischen"
+   ],
+   "ar": [
+    "مقاطع إسلامية قصيرة",
+    "مرّر للمشاهدة"
+   ],
+   "fr": [
+    "Courtes vidéos islamiques",
+    "Faites défiler pour regarder"
+   ],
+   "ru": [
+    "Короткие исламские видео",
+    "Листайте и смотрите"
+   ]
+  }
+ },
+ "rozet": {
+  "tr": "Reklamsız",
+  "en": "No ads",
+  "de": "Werbefrei",
+  "ar": "بلا إعلانات",
+  "fr": "Sans pub",
+  "ru": "Без рекламы"
+ },
+ "kilit": {
+  "tr": {
+   "sehir": "İstanbul",
+   "vakit": "Akşam",
+   "saat": "16:52",
+   "gun": "Cuma, 25 Aralık"
+  },
+  "en": {
+   "sehir": "London",
+   "vakit": "Maghrib",
+   "saat": "15:55",
+   "gun": "Friday, 25 December"
+  },
+  "de": {
+   "sehir": "Berlin",
+   "vakit": "Maghrib",
+   "saat": "16:02",
+   "gun": "Freitag, 25. Dezember"
+  },
+  "ar": {
+   "sehir": "مكة المكرمة",
+   "vakit": "المغرب",
+   "saat": "17:47",
+   "gun": "الجمعة، 25 ديسمبر"
+  },
+  "fr": {
+   "sehir": "Paris",
+   "vakit": "Maghrib",
+   "saat": "17:04",
+   "gun": "vendredi 25 décembre"
+  },
+  "ru": {
+   "sehir": "Казань",
+   "vakit": "Магриб",
+   "saat": "15:02",
+   "gun": "пятница, 25 декабря"
   }
  }
 }
