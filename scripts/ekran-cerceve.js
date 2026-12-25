@@ -35,16 +35,20 @@ function telefon(icerik, TW) {
 function kilitEkrani(dil, android) {
   const k = Y.kilit[dil];
   const ilerleme = 0.72;
+  // Saat, vakitten 23 dk 41 sn önce: geri sayımla tutarlı olsun
+  const [hh, mm] = k.saat.split(':').map(Number);
+  const dk = hh * 60 + mm - 24;
+  const simdi = `${String(Math.floor(dk / 60)).padStart(2, '0')}:${String(dk % 60).padStart(2, '0')}`;
   return `<div class="kilit">
     ${android ? '<div style="height:44px"></div>' : `<div class="ada"><span class="nokta"></span><b>${k.vakit}</b><span class="sayac">23:41</span></div>`}
     <div class="gun">${k.gun}</div>
-    <div class="saat">16:28</div>
+    <div class="saat" dir="ltr">${simdi}</div>
     <div class="wrow">
       <div class="w"><svg viewBox="0 0 36 36" width="46" height="46"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="${(ilerleme * 94.2).toFixed(1)} 94.2" transform="rotate(-90 18 18)" stroke-linecap="round"/></svg><span>${k.saat}</span></div>
-      <div class="w2"><small>${k.sehir}</small><b>${k.vakit} ${k.saat}</b><em>−0:23</em></div>
+      <div class="w2"><small>${k.sehir}</small><b>${k.vakit} ${k.saat}</b><em dir="ltr">−0:23</em></div>
     </div>
     <div class="la">
-      <div class="la-ust"><img src="${IKON}"><div><small>${k.sehir}</small><b>${k.vakit} ${k.saat}</b></div><span class="la-say">0:23:41</span></div>
+      <div class="la-ust"><img src="${IKON}"><div><small>${k.sehir}</small><b>${k.vakit} ${k.saat}</b></div><span class="la-say" dir="ltr">0:23:41</span></div>
       <div class="bar"><i style="width:${ilerleme * 100}%"></i></div>
     </div>
   </div>`;
