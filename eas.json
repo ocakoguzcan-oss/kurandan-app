@@ -40,6 +40,13 @@
         "track": "internal",
         "releaseStatus": "draft"
       }
+    },
+    "kapali": {
+      "android": {
+        "serviceAccountKeyPath": "$GOOGLE_SERVICE_ACCOUNT_KEY_PATH",
+        "track": "alpha",
+        "releaseStatus": "completed"
+      }
     }
   }
 }

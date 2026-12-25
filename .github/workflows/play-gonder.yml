@@ -1,0 +1,29 @@
+# Hazır bir AAB'yi (EAS artifact linki) Google Play kapalı test (alpha) kanalına gönderir. GOOGLE_PLAY_KEY gerekir.
+name: Play gönder
+
+on:
+  workflow_dispatch:
+    inputs:
+      aab:
+        description: "AAB linki (expo.dev/artifacts/...)"
+        type: string
+        required: true
+
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Gönder
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          GOOGLE_PLAY_KEY: ${{ secrets.GOOGLE_PLAY_KEY }}
+          AAB: ${{ inputs.aab }}
+        run: |
+          printf '%s' "$GOOGLE_PLAY_KEY" > "$RUNNER_TEMP/play.json"
+          grep -q '"private_key"' "$RUNNER_TEMP/play.json" || { echo "GOOGLE_PLAY_KEY secret'ı eksik"; exit 1; }
+          GOOGLE_SERVICE_ACCOUNT_KEY_PATH="$RUNNER_TEMP/play.json" npx --yes eas-cli@latest submit -p android --profile kapali --url "$AAB" --non-interactive --wait
