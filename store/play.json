@@ -1,12 +1,30 @@
 {
  "not": "Google Play mağaza girişi. Başlık en fazla 30, kısa açıklama en fazla 80 karakter. tr/en/de/ar/fr/ru uzun açıklaması store/metin.json'dan alınır (Dinamik Ada satırı çıkarılır); az/kk/ky/uz burada.",
  "diller": {
-  "tr-TR": {"title": "Ezan Vakti: Kurandan.ai", "short": "Reklamsız ezan vakti, namaz vakitleri, kıble, imsakiye ve Kur'an-ı Kerim"},
-  "en-US": {"title": "Prayer Times & Azan: Kurandan", "short": "Ad-free prayer times with adhan, Qibla compass, Quran and nearby mosques"},
-  "de-DE": {"title": "Gebetszeiten & Ezan: Kurandan", "short": "Werbefreie Gebetszeiten mit Adhan, Qibla-Kompass, Koran und Moscheen"},
-  "ar": {"title": "أوقات الصلاة: Kurandan.ai", "short": "أوقات الصلاة والأذان بلا إعلانات، القبلة، القرآن الكريم والمساجد القريبة"},
-  "fr-FR": {"title": "Heures de prière: Kurandan.ai", "short": "Horaires de prière sans pub, adhan, boussole Qibla, Coran et mosquées"},
-  "ru-RU": {"title": "Время намаза: Kurandan.ai", "short": "Время намаза и азан без рекламы, кибла, Коран и мечети рядом"},
+  "tr-TR": {
+   "title": "Ezan Vakti: Kurandan.ai",
+   "short": "Reklamsız namaz vakti ve kıble bul: ezan, imsakiye ve Kur'an-ı Kerim"
+  },
+  "en-US": {
+   "title": "Prayer Times & Azan: Kurandan",
+   "short": "Ad-free prayer times with adhan, Qibla compass, Quran and nearby mosques"
+  },
+  "de-DE": {
+   "title": "Gebetszeiten & Ezan: Kurandan",
+   "short": "Werbefreie Gebetszeiten mit Adhan, Qibla-Kompass, Koran und Moscheen"
+  },
+  "ar": {
+   "title": "أوقات الصلاة: Kurandan.ai",
+   "short": "أوقات الصلاة والأذان بلا إعلانات، القبلة، القرآن الكريم والمساجد القريبة"
+  },
+  "fr-FR": {
+   "title": "Heures de prière: Kurandan.ai",
+   "short": "Horaires de prière sans pub, adhan, boussole Qibla, Coran et mosquées"
+  },
+  "ru-RU": {
+   "title": "Время намаза: Kurandan.ai",
+   "short": "Время намаза и азан без рекламы, кибла, Коран и мечети рядом"
+  },
   "az-AZ": {
    "title": "Namaz Vaxtı və Azan: Kurandan",
    "short": "Reklamsız namaz vaxtları, azan, qiblə, imsakiyə və Qurani-Kərim",
