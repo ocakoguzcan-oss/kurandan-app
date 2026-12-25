@@ -11,12 +11,16 @@ const EKRANLAR = [
   ['6-namaz-takip', '/namaz-takip'],
   ['7-dini-gunler', '/dini-gunler'],
   ['8-hatim', '/hatim'],
+  ['9-hadis', '/hadis'],
+  ['10-kart', '/kart'],
+  ['11-camiler', '/camiler'],
+  ['12-reels', '/reels'],
 ];
 (async () => {
   const b = await chromium.launch();
   for (const dil of DILLER) {
     fs.mkdirSync(`ekran/${dil}`, { recursive: true });
-    const ctx = await b.newContext({ viewport: { width: 440, height: 956 }, deviceScaleFactor: 3, locale: dil, timezoneId: 'Europe/Istanbul' });
+    const ctx = await b.newContext({ viewport: { width: 440, height: 956 }, deviceScaleFactor: 3, locale: dil, timezoneId: 'Europe/Istanbul', geolocation: { latitude: 41.0086, longitude: 28.9802 }, permissions: ['geolocation'] });
     await ctx.addInitScript((d) => {
       localStorage.setItem('kurandan.prefs.v1', JSON.stringify({ largeText: false, permissionIntroShown: true, mushafSize: 1, onboarding: 'done', mushafTap: 'line', mushafMeal: true, lang: d, tema: 'light' }));
     }, dil);
@@ -28,7 +32,7 @@ const EKRANLAR = [
       } catch (e) {
         console.log('YAVAS', dil, ad);
       }
-      await p.waitForTimeout(3500);
+      await p.waitForTimeout(ad === '11-camiler' || ad === '12-reels' ? 9000 : 3500);
       await p.screenshot({ path: `ekran/${dil}/${ad}.png` });
       console.log('CEKILDI', dil, ad);
     }
