@@ -6,7 +6,10 @@ const fs = require('fs');
 const path = require('path');
 const Y = require('../store/ekran-yazi.json');
 const LOCALE = { tr: 'tr', en: 'en-US', de: 'de-DE', ar: 'ar-SA', fr: 'fr-FR', ru: 'ru' };
-const PLAY = { tr: 'tr-TR', en: 'en-US', de: 'de-DE', ar: 'ar', fr: 'fr-FR', ru: 'ru-RU' };
+const PLAY = { tr: 'tr-TR', en: 'en-US', de: 'de-DE', ar: 'ar', fr: 'fr-FR', ru: 'ru-RU', az: 'az-AZ', kk: 'kk', ky: 'ky-KG', uz: 'uz' };
+// Uygulama arayüzü bu dillerde yok: görsel başlıkları kendi dilinde, ekranın içi en yakın dilde
+const HAM = { az: 'tr', kk: 'ru', ky: 'ru', uz: 'ru' };
+const EK = ['az', 'kk', 'ky', 'uz'];
 function bul(kok, ad) {
   for (const f of fs.readdirSync(kok, { withFileTypes: true })) {
     const y = path.join(kok, f.name);
@@ -19,7 +22,7 @@ const LORA = font('@expo-google-fonts/lora', 'Lora_700Bold.ttf');
 const JAK = font('@expo-google-fonts/plus-jakarta-sans', 'PlusJakartaSans_500Medium.ttf');
 const JAKB = font('@expo-google-fonts/plus-jakarta-sans', 'PlusJakartaSans_700Bold.ttf');
 const IKON = 'data:image/png;base64,' + fs.readFileSync('assets/icon.png').toString('base64');
-const resim = (dil, ad) => 'data:image/png;base64,' + fs.readFileSync(`ekran/${dil}/${ad}.png`).toString('base64');
+const resim = (dil, ad) => 'data:image/png;base64,' + fs.readFileSync(`ekran/${HAM[dil] || dil}/${ad}.png`).toString('base64');
 
 // Logodaki sekiz köşeli yıldızdan soluk desen
 const YILDIZ = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><g fill="none" stroke="#E2C27A" stroke-opacity=".09" stroke-width="1.2"><rect x="22" y="22" width="20" height="20"/><rect x="22" y="22" width="20" height="20" transform="rotate(45 32 32)"/></g></svg>')}")`;
@@ -59,7 +62,7 @@ function kilitEkrani(dil, android) {
   if (process.env.OZEL === 'feature') {
     const p = await b.newPage({ viewport: { width: 1024, height: 500 }, deviceScaleFactor: 1 });
     fs.mkdirSync('magaza-play/feature', { recursive: true });
-    for (const dil of Object.keys(LOCALE)) {
+    for (const dil of Object.keys(PLAY)) {
       const rtl = dil === 'ar';
       const [bas, alt] = Y.yazi['0-kapak'][dil];
       await p.setContent(`<!doctype html><html dir="${rtl ? 'rtl' : 'ltr'}"><head><style>${CSS}
@@ -87,8 +90,9 @@ function kilitEkrani(dil, android) {
   const OUTDIR = process.env.OUTDIR || 'magaza';
   const TW = VH >= 956 ? 340 : 304;
   const p = await b.newPage({ viewport: { width: 440, height: VH }, deviceScaleFactor: 3 });
-  for (const dil of Object.keys(LOCALE)) {
-    const out = `${OUTDIR}/${LOCALE[dil]}`;
+  const DILLER = OUTDIR.includes('play') ? [...Object.keys(LOCALE), ...EK] : Object.keys(LOCALE);
+  for (const dil of DILLER) {
+    const out = `${OUTDIR}/${LOCALE[dil] || PLAY[dil]}`;
     fs.mkdirSync(out, { recursive: true });
     for (let i = 0; i < Y.sira.length; i++) {
       const ad = Y.sira[i];
